@@ -1,10 +1,10 @@
-# Волна
+# Сабай-сабай
 
-Первая игра адвент-календаря для Telegram. Поймать 5 больших волн и получить купон.
+Новогодний календарь для Telegram: письма по дням, 3D-игры, купоны, кошелёк и гардероб.
 
-- `index.html`, `style.css`, `game.js` — то, что открывается в Telegram. `game.js` собирается из `src/`.
-- `src/` — исходники: `main.js` сюжет и игра, `world.js` герои и вода, `sound.js` звуки.
-- `assets/` — запечённые модели, фон и шрифт Nunito (OFL).
-- Сборка: `npm i three@0.188 esbuild && npx esbuild src/main.js --bundle --minify --format=iife --target=es2020,safari15 --outfile=game.js`
-- После правок поднять номер `?v=` в `index.html`.
+- `src/days.js` — всё содержание: письма, даты, купоны, вещи, цены. **Перед подарком поставить `TEST_ALL_OPEN=false`.**
+- `src/main.js` — главный экран и переходы, `core.js` и `world.js` — 3D, `exchange.js` — «Обменник», `flight.js` — «Полёт к берегу», `store.js` — сохранение, `sound.js` — звуки.
+- `game.js` собирается: `npm i three@0.188 esbuild && npx esbuild src/main.js --bundle --minify --format=iife --target=es2020,safari15 --outfile=game.js`
+- `assets/` — запечённые модели, фоны, иконки и шрифт Nunito (OFL).
+- После правок поднять номер `?v=` в `index.html` (а для файлов из `assets` — в `src/core.js`).
 - Репозиторий открытый: личные тексты, фотографии и токены сюда не класть.
