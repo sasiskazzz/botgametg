@@ -3,101 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Кликер</title>
-<script async src="https://telegram.org/js/telegram-web-app.js" onload="onTelegramReady()"></script>
-<style>
-  * { box-sizing: border-box; margin: 0; }
-  body {
-    height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
-    align-items: center; justify-content: space-between; gap: 16px;
-    padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
-    background: #17324d; color: #fff; text-align: center;
-    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    user-select: none; -webkit-user-select: none; touch-action: manipulation;
-  }
-  button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  #score { font-size: 60px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  #coin {
-    width: min(64vw, 38vh, 260px); aspect-ratio: 1; border-radius: 50%;
-    background: #ffc93c; border: 12px solid #f2a516; box-shadow: 0 12px 0 #b87608;
-    color: #b87608; font-size: 88px; font-weight: 800; line-height: 1; transition: transform .06s;
-  }
-  #coin:active { transform: translateY(8px) scale(.97); box-shadow: 0 4px 0 #b87608; }
-  #upgrade { width: 100%; max-width: 340px; min-height: 60px; border-radius: 16px; background: #1f8a5b; font-size: 18px; font-weight: 700; }
-  #upgrade:disabled { background: #2b4a68; color: #c3d2e0; cursor: default; }
-  .plus { position: fixed; pointer-events: none; font-size: 28px; font-weight: 800; animation: fly .7s ease-out forwards; }
-  @keyframes fly { to { transform: translateY(-90px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .plus { display: none; } }
-</style>
+<meta name="theme-color" content="#7f86ee">
+<title>Волна</title>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.onTg&&onTg()"></script>
+<link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
-<header>
-  <p>Монеты</p>
-  <p id="score">0</p>
-  <p id="power">+1 за клик</p>
-</header>
-<button type="button" id="coin" aria-label="Кликнуть по монете">$</button>
-<button type="button" id="upgrade"></button>
-<script>
-  const $ = id => document.getElementById(id);
-  const KEY = 'clicker-test';
-  let score = 0, power = 1;
-
-  // Прогресс хранится только на этом устройстве
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.score >= 0 && s.power >= 1) { score = s.score; power = s.power; }
-  } catch (e) {}
-
-  const price = () => Math.round(20 * Math.pow(1.8, power - 1));
-
-  function render() {
-    $('score').textContent = score.toLocaleString('ru-RU');
-    $('power').textContent = '+' + power + ' за клик';
-    $('upgrade').textContent = 'Усилить клик: ' + price().toLocaleString('ru-RU');
-    $('upgrade').disabled = score < price();
-    try { localStorage.setItem(KEY, JSON.stringify({ score, power })); } catch (e) {}
-  }
-
-  function buzz(style) {
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast('6.1')) tg.HapticFeedback.impactOccurred(style);
-  }
-
-  $('coin').addEventListener('click', e => {
-    score += power;
-    render();
-    buzz('light');
-    const r = $('coin').getBoundingClientRect();
-    const plus = document.createElement('span');
-    plus.className = 'plus';
-    plus.textContent = '+' + power;
-    // При нажатии с клавиатуры координат нет: берём центр монеты
-    plus.style.left = (e.detail ? e.clientX : r.left + r.width / 2) - 14 + 'px';
-    plus.style.top = (e.detail ? e.clientY : r.top + r.height / 2) - 40 + 'px';
-    document.body.append(plus);
-    setTimeout(() => plus.remove(), 700);
-  });
-
-  $('upgrade').addEventListener('click', () => {
-    if (score < price()) return;
-    score -= price();
-    power++;
-    render();
-    buzz('medium');
-  });
-
-  function onTelegramReady() {
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (!tg) return;
-    tg.ready();
-    tg.expand();
-    // Чтобы быстрые клики не сворачивали игру свайпом
-    if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
-  }
-
-  render();
-</script>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hud" hidden>
+    <div id="waves" aria-label="Пойманные волны"></div>
+    <div id="hearts"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1 11.500 1 7a5.700 5.700 0 0 1 11-2.200A5.700 5.700 0 0 1 23 7c0 4.500-4 8.500-11 14z" fill="#ff4f68"/></svg><b id="hn">0</b></div>
+  </div>
+  <button id="snd" type="button" aria-label="Звук"></button>
+  <div id="say" hidden></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="hint" hidden><i></i><span></span></div>
+  <div id="card" hidden><div id="nm">Бельчонок</div><p id="tx"></p><button id="go" type="button"></button></div>
+  <div id="coupon" hidden>
+    <div class="tk"><div class="l"><small>Купон № 1</small><h2>Тестовый купон</h2><p>Здесь будет твоя награда.</p></div><div class="r"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1 11.500 1 7a5.700 5.700 0 0 1 11-2.200A5.700 5.700 0 0 1 23 7c0 4.500-4 8.500-11 14z" fill="#ff4f68"/></svg></div></div>
+    <button id="take" type="button">Забрать купон</button>
+  </div>
+  <div id="cur"></div>
+  <div id="load"><p>Ловим волну</p><div><i id="bar"></i></div></div>
+</div>
+<script src="game.js?v=1"></script>
 </body>
 </html>
