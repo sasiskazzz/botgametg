@@ -3,96 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>botgametg</title>
-<!-- async: страница откроется, даже если telegram.org грузится медленно -->
+<title>Кликер</title>
 <script async src="https://telegram.org/js/telegram-web-app.js" onload="onTelegramReady()"></script>
 <style>
-  :root { --bg: #ffc83d; --ink: #1d1b3a; --card: #fffaf0; --accent: #f0503c; --ok: #14784f; }
   * { box-sizing: border-box; margin: 0; }
   body {
-    min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
-    padding: 24px 20px; background: var(--bg); color: var(--ink);
+    height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; gap: 16px;
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    background: #17324d; color: #fff; text-align: center;
     font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
   }
-  .card {
-    width: 100%; max-width: 360px; padding: 24px; background: var(--card);
-    border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 8px 0 var(--ink);
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  #score { font-size: 60px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #coin {
+    width: min(64vw, 38vh, 260px); aspect-ratio: 1; border-radius: 50%;
+    background: #ffc93c; border: 12px solid #f2a516; box-shadow: 0 12px 0 #b87608;
+    color: #b87608; font-size: 88px; font-weight: 800; line-height: 1; transition: transform .06s;
   }
-  .hero { display: block; width: 128px; height: 128px; margin: 4px auto 20px; }
-  .hero.jump { animation: jump .3s ease-out; }
-  @keyframes jump { 40% { transform: translateY(-18px); } }
-  h1 { font-size: 28px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
-  .lead { margin-top: 8px; text-align: center; }
-  dl { margin: 22px 0; border-top: 2px solid var(--ink); }
-  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 2px solid var(--ink); }
-  dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-  dd.ok { color: var(--ok); }
-  button {
-    width: 100%; min-height: 54px; border: 3px solid var(--ink); border-radius: 14px;
-    background: var(--accent); color: var(--ink); font-family: inherit; font-size: 18px; font-weight: 700;
-    box-shadow: 0 5px 0 var(--ink); cursor: pointer; touch-action: manipulation;
-  }
-  button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
-  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-  @media (prefers-reduced-motion: reduce) { .hero.jump { animation: none; } }
+  #coin:active { transform: translateY(8px) scale(.97); box-shadow: 0 4px 0 #b87608; }
+  #upgrade { width: 100%; max-width: 340px; min-height: 60px; border-radius: 16px; background: #1f8a5b; font-size: 18px; font-weight: 700; }
+  #upgrade:disabled { background: #2b4a68; color: #c3d2e0; cursor: default; }
+  .plus { position: fixed; pointer-events: none; font-size: 28px; font-weight: 800; animation: fly .7s ease-out forwards; }
+  @keyframes fly { to { transform: translateY(-90px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .plus { display: none; } }
 </style>
 </head>
 <body>
-<main class="card">
-  <svg class="hero" id="hero" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
-    <path fill="#1d1b3a" d="M5 0h2v2H5zM1 2h10v8H1zM0 4h1v4H0zM11 4h1v4h-1zM3 10h2v2H3zM7 10h2v2H7z"/>
-    <path fill="#f0503c" d="M5 0h2v1H5z"/>
-    <path fill="#ffc83d" d="M2 3h8v5H2z"/>
-    <path fill="#1d1b3a" d="M3 4h2v2H3zM7 4h2v2H7zM4 7h4v1H4z"/>
-    <path fill="#fffaf0" d="M3 4h1v1H3zM7 4h1v1H7z"/>
-  </svg>
-  <h1 id="title">Привет!</h1>
-  <p class="lead">Это первая страница игрового бота.</p>
-  <dl>
-    <div><dt>Telegram</dt><dd id="status">не найден</dd></div>
-    <div><dt>Устройство</dt><dd id="platform">браузер</dd></div>
-    <div><dt>Прыжков</dt><dd id="count">0</dd></div>
-  </dl>
-  <button type="button" id="jump">Прыгнуть</button>
-</main>
+<header>
+  <p>Монеты</p>
+  <p id="score">0</p>
+  <p id="power">+1 за клик</p>
+</header>
+<button type="button" id="coin" aria-label="Кликнуть по монете">$</button>
+<button type="button" id="upgrade"></button>
 <script>
   const $ = id => document.getElementById(id);
-  const names = { ios: 'iPhone', android: 'Android', android_x: 'Android', tdesktop: 'компьютер', macos: 'Mac', web: 'веб-версия', weba: 'веб-версия', webk: 'веб-версия' };
+  const KEY = 'clicker-test';
+  let score = 0, power = 1;
 
-  function show(platform, user) {
-    if (!platform || platform === 'unknown') return;
-    $('status').textContent = 'подключён';
-    $('status').className = 'ok';
-    $('platform').textContent = names[platform] || platform;
-    // Имя только для приветствия: подпись данных здесь не проверяется
-    if (user && user.first_name) $('title').textContent = 'Привет, ' + user.first_name + '!';
+  // Прогресс хранится только на этом устройстве
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.score >= 0 && s.power >= 1) { score = s.score; power = s.power; }
+  } catch (e) {}
+
+  const price = () => Math.round(20 * Math.pow(1.8, power - 1));
+
+  function render() {
+    $('score').textContent = score.toLocaleString('ru-RU');
+    $('power').textContent = '+' + power + ' за клик';
+    $('upgrade').textContent = 'Усилить клик: ' + price().toLocaleString('ru-RU');
+    $('upgrade').disabled = score < price();
+    try { localStorage.setItem(KEY, JSON.stringify({ score, power })); } catch (e) {}
   }
 
-  // Telegram передаёт данные в адресе страницы, поэтому они видны и без его скрипта
-  try {
-    const p = new URLSearchParams(location.hash.slice(1));
-    const data = new URLSearchParams(p.get('tgWebAppData') || '');
-    show(p.get('tgWebAppPlatform'), JSON.parse(data.get('user') || 'null'));
-  } catch (e) {}
+  function buzz(style) {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast('6.1')) tg.HapticFeedback.impactOccurred(style);
+  }
+
+  $('coin').addEventListener('click', e => {
+    score += power;
+    render();
+    buzz('light');
+    const r = $('coin').getBoundingClientRect();
+    const plus = document.createElement('span');
+    plus.className = 'plus';
+    plus.textContent = '+' + power;
+    // При нажатии с клавиатуры координат нет: берём центр монеты
+    plus.style.left = (e.detail ? e.clientX : r.left + r.width / 2) - 14 + 'px';
+    plus.style.top = (e.detail ? e.clientY : r.top + r.height / 2) - 40 + 'px';
+    document.body.append(plus);
+    setTimeout(() => plus.remove(), 700);
+  });
+
+  $('upgrade').addEventListener('click', () => {
+    if (score < price()) return;
+    score -= price();
+    power++;
+    render();
+    buzz('medium');
+  });
 
   function onTelegramReady() {
     const tg = window.Telegram && window.Telegram.WebApp;
     if (!tg) return;
     tg.ready();
     tg.expand();
-    show(tg.platform, tg.initDataUnsafe && tg.initDataUnsafe.user);
+    // Чтобы быстрые клики не сворачивали игру свайпом
+    if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
   }
 
-  let count = 0;
-  $('jump').addEventListener('click', () => {
-    $('count').textContent = ++count;
-    const hero = $('hero');
-    hero.classList.remove('jump');
-    void hero.getBoundingClientRect();
-    hero.classList.add('jump');
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast('6.1')) tg.HapticFeedback.impactOccurred('medium');
-  });
+  render();
 </script>
 </body>
 </html>
