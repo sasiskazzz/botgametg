@@ -1,9 +1,9 @@
 // Звуки делаются на лету, файлов нет
-let A=null,out,sea; export let on=true; try{on=localStorage.getItem('volna-sound')!=='0'}catch(e){}
+let A=null,out,sea; export let on=true; try{on=localStorage.getItem('god-sound')!=='0'}catch(e){}
 export function unlock(){ if(A){if(A.state==='suspended')A.resume();return} const K=window.AudioContext||window.webkitAudioContext; if(!K)return; try{A=new K();out=A.createGain();out.gain.value=on?.8:0;out.connect(A.destination);
   const n=A.createBuffer(1,A.sampleRate*4,A.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*6}for(let i=0;i<4000;i++)d[i]=d[i]*i/4000+d[d.length-4000+i]*(1-i/4000);
   const s=A.createBufferSource();s.buffer=n;s.loop=true;s.loopEnd=(d.length-4000)/A.sampleRate;const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=900;sea=A.createGain();sea.gain.value=.16;s.connect(f).connect(sea).connect(out);s.start();const o=A.createOscillator(),g=A.createGain();o.frequency.value=.13;g.gain.value=.06;o.connect(g).connect(sea.gain);o.start()}catch(e){A=null}}
-export function toggle(){on=!on;try{localStorage.setItem('volna-sound',on?'1':'0')}catch(e){}if(out)out.gain.setTargetAtTime(on?.8:0,A.currentTime,.03);return on}
+export function toggle(){on=!on;try{localStorage.setItem('god-sound',on?'1':'0')}catch(e){}if(out)out.gain.setTargetAtTime(on?.8:0,A.currentTime,.03);return on}
 export function sleep(b){if(A)b?A.suspend():A.resume()}
 const tone=(f,t,d,v,type='sine',f2)=>{if(!A||!on)return;const o=A.createOscillator(),g=A.createGain(),s=A.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(out);o.start(s);o.stop(s+d+.02)};
 const hiss=(t,d,v,a,b)=>{if(!A||!on)return;const n=A.createBuffer(1,A.sampleRate*d,A.sampleRate),q=n.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1;const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),k=A.currentTime+t;s.buffer=n;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(a,k);f.frequency.exponentialRampToValueAtTime(b,k+d);g.gain.setValueAtTime(0,k);g.gain.linearRampToValueAtTime(v,k+d*.25);g.gain.linearRampToValueAtTime(0,k+d);s.connect(f).connect(g).connect(out);s.start(k)};
@@ -12,3 +12,11 @@ export const heart=i=>{tone(nt(i),0,.28,.16);tone(nt(i)*2,.02,.2,.05)}, jump=()=
 
 export const coin=i=>{tone(988*2**(Math.min(i,7)/24),0,.07,.1,'square');tone(1319*2**(Math.min(i,7)/24),.06,.3,.09,'square')}, flap=()=>{hiss(0,.2,.22,700,1900);tone(340,0,.14,.06,'triangle',620)}, paper=()=>hiss(0,.22,.18,2500,5200), no=()=>{tone(220,0,.16,.1,'triangle');tone(185,.13,.22,.1,'triangle')}, note=()=>{hiss(0,.09,.14,3200,4200)};
 export const cheer=()=>{for(let k=0;k<3;k++)[0,1].forEach(j=>{const f=(j?620:830)*(1+k*.08);tone(f,.05+k*.34+j*.09,.24,.09,'triangle',f*1.75);tone(f*2,.05+k*.34+j*.09,.2,.025,'square',f*3.4)});[0,4,7,12,7,12,16,19].forEach((q,j)=>tone(523*2**(q/12),j*.11,.5,.11,'triangle'))}, open=()=>{hiss(0,.35,.2,1800,4200);[0,4,7,12].forEach((q,j)=>tone(659*2**(q/12),.25+j*.09,.5,.08))};
+export const pop=()=>{hiss(0,.5,.4,900,200);hiss(.12,.5,.14,4200,2600)}, whoosh=()=>hiss(0,.18,.16,500,1500), thud=()=>{tone(130,0,.14,.16,'sine',70);hiss(0,.1,.1,500,200)};
+// мотор: гудит тихо и повышает тон со скоростью
+let mo=null;export function motor(v){if(!A)return;if(!mo){if(!v)return;const o=A.createOscillator(),o2=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=320;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g).connect(out);o.start();o2.start();mo={o,o2,g}}const t=A.currentTime;mo.g.gain.setTargetAtTime(v?.045:0,t,.12);if(v){mo.o.frequency.setTargetAtTime(42+v*52,t,.1);mo.o2.frequency.setTargetAtTime(21+v*26,t,.1)}}
+// музыкальная шкатулка: «Jingle Bells», 1857 год
+export const jingle=()=>{const N=[[4,1],[4,1],[4,2],[4,1],[4,1],[4,2],[4,1],[7,1],[0,1.5],[2,.5],[4,4]];let t=.1;for(const[k,d]of N){tone(1047*2**(k/12),t,.6,.075);tone(2094*2**(k/12),t,.35,.02);hiss(t,.06,.05,7000,8000);t+=d*.21}};
+// море у воды, тихий ветер зимой
+export function place(k){if(!A||!sea)return;sea.gain.setTargetAtTime(k==='sea'?.16:.05,A.currentTime,.6)}
+export const shutter=()=>{hiss(0,.05,.3,2200,3800);hiss(.09,.07,.22,1500,900)};

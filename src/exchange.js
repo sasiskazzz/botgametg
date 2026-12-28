@@ -1,7 +1,7 @@
 // «Обменник»: сколько батов отдать за рубли. Баты набираются купюрами
 import {X,$,wait,view,burst,confetti,GOLD} from './core.js'; import * as snd from './sound.js';
 const POOL=[[[400,2],[300,2],[600,2]],[[700,2],[900,2],[500,2]],[[900,3],[600,3],[1200,3]],[[1000,2.5],[1500,2.5],[500,2.5]],[[2000,2.5],[2400,3],[1800,2]]], FIRST=[[400,2],[700,2],[900,3],[1000,2.5],[2000,2.5]], NOTES=[500,100,50,20,10,5];
-const fmt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' '), num=n=>String(n).replace('.',','); let ui,Q={};
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0'), num=n=>String(n).replace('.',','); let ui,Q={};
 export const init=u=>{ui=u;$('xn').innerHTML=NOTES.map(n=>`<button type="button" class="nt n${n}" data-n="${n}" aria-label="Положить ${n} бат">${face(n)}</button>`).join('');
   $('xn').addEventListener('click',e=>{const b=e.target.closest('.nt');if(b)add(+b.dataset.n,b)});$('xt').addEventListener('click',e=>{const b=e.target.closest('.nt');if(b)take(+b.dataset.k)});$('xc').onclick=()=>{if(Q.busy||!Q.tray.length)return;snd.note();Q.tray=[];draw()};$('xo').onclick=give};
 const face=n=>n>10?`<b>${n}</b><small>бат</small><i></i>`:`<b>${n}</b>`;
