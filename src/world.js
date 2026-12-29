@@ -14,6 +14,9 @@ const VERT=`
  #ifdef BODY
   float aw=smoothstep(.27,.5,abs(P.x))*smoothstep(.62,.84,P.y)*uArm.z; float sd=sign(P.x); float an=(sd<0.?uArm.x:uArm.y)*aw; vec2 q=P.xy-vec2(sd*.22,.98); P.xy=vec2(sd*.22,.98)+mat2(cos(an),sin(an),-sin(an),cos(an))*q;
  #endif
+ #ifdef BODY
+  {float lw=smoothstep(.5,.3,P.y)*uRun.x;if(lw>.001){float la=sin(uRun.y+(P.x>0.?0.:3.1416))*lw;vec2 r=P.yz-vec2(.5,0.);P.yz=vec2(.5,0.)+mat2(cos(la),sin(la),-sin(la),cos(la))*r;}}
+ #endif
  #ifdef TAIL
   float k=clamp((P.y-.4)/2.3,0.,1.); float w=k*k; P.x+=sin(uTime*2.3-k*2.4)*.14*w+uTail.x*w; P.z+=cos(uTime*1.7-k*2.)*.07*w; P.y+=uTail.y*w;
  #endif
@@ -25,7 +28,7 @@ export function furMat(def,U,env){
   const m=new T.MeshStandardMaterial({roughness:.74,envMap:env,envMapIntensity:.42}); m.defines={STANDARD:'',...def};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uTime:time});
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
- attribute vec4 aC;attribute vec3 aF;uniform float uS,uN,uTime,uCap;uniform vec3 uLo,uArm;uniform vec2 uTail;varying vec3 vC,vB;varying float vG,vH,vL;`).replace('#include <begin_vertex>',VERT);
+ attribute vec4 aC;attribute vec3 aF;uniform float uS,uN,uTime,uCap;uniform vec3 uLo,uArm;uniform vec2 uTail,uRun;varying vec3 vC,vB;varying float vG,vH,vL;`).replace('#include <begin_vertex>',VERT);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  uniform vec3 uTint;varying vec3 vC,vB;varying float vG,vH,vL;
  float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}`).replace('#include <color_fragment>',`
@@ -53,21 +56,21 @@ export function furMat(def,U,env){
   m.customProgramCacheKey=()=>JSON.stringify(def); return m}
 export function makeSquirrel(d,bin0,env,N){
   const root=new T.Group(),HD=new T.Group(),geo=[]; HD.position.set(...d.hp); const hr=d.hr; root.add(HD);
-  const uArm={value:V(0,0,1)},uTail={value:new T.Vector2()},uN={value:N},uCap={value:0},tints={},parts={};
+  const uArm={value:V(0,0,1)},uTail={value:new T.Vector2()},uN={value:N},uRun={value:new T.Vector2()},uCap={value:0},tints={},parts={};
   for(const [k,e] of Object.entries(d.parts)){
     const bin=e.bin||bin0,fur=k[0]==='f',g=fur?new T.InstancedBufferGeometry():new T.BufferGeometry();
     g.setAttribute('position',new T.BufferAttribute(new Uint16Array(bin,e.p,e.nv*4),4,true)); g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,e.n,e.nv*4),4,true)); g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(bin,e.c,e.nv*4),4,true)); if(fur){g.setAttribute('aF',new T.BufferAttribute(new Int8Array(bin,e.f,e.nv*4),4,true)); g.instanceCount=N; geo.push(g)}
     g.setIndex(new T.BufferAttribute(new Uint16Array(bin,e.i,e.ni),1));
     const def={}; if(fur)def.FUR=k==='ft'?'50.':'56.'; if(k==='fb'||k[0]==='b')def.BODY=1; if(k==='fh')def.HEAD=1; if(/^(hc1|hc3|bn|bv|bt|bs)$/.test(k))def.TINT=1; if(k==='ft')def.TAIL=1;
-    const o=new T.Mesh(g,furMat(def,{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm,uTail,uN,uCap,uTint:tints[k]={value:new T.Color('#fff')}},env)); o.frustumCulled=false; if(!fur)o.material.side=T.DoubleSide; parts[k]=o; (k==='fh'||k[0]==='h'?HD:root).add(o)}
-  const q={root,HD,uArm,uTail,parts,talk:0,happy:0,blink:rnd(1,3),shells(n){uN.value=n;for(const g of geo)g.instanceCount=n},
+    const o=new T.Mesh(g,furMat(def,{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm,uTail,uRun,uN,uCap,uTint:tints[k]={value:new T.Color('#fff')}},env)); o.frustumCulled=false; if(!fur)o.material.side=T.DoubleSide; parts[k]=o; (k==='fh'||k[0]==='h'?HD:root).add(o)}
+  const q={root,HD,uArm,uTail,uRun,parts,talk:0,happy:0,blink:rnd(1,3),shells(n){uN.value=n;for(const g of geo)g.instanceCount=n},
     face(closed,open){const a=!!q.angry&&!!parts.hea;parts.hec.visible=closed&&!a;parts.heo.visible=!closed&&!a;parts.hmo.visible=open;parts.hms.visible=!open&&!a;if(parts.hea){parts.hea.visible=a;parts.heb.visible=!a;parts.hmg.visible=a&&!open}},
     wear(o){ // o: части и цвета по слотам
       const on=(k,v,c)=>{const p=parts[k];if(!p)return;p.visible=!!v;if(c&&tints[k])tints[k].value.set(c)};const hat=o.head&&o.head.part;for(const k of['fl','c1','c2','c3'])on('h'+k,hat===k,o.head&&o.head.color);uCap.value=hat==='c1'||hat==='c2'||hat==='c3'?1:0;q.neck=o.neck;on('bn',o.neck&&!q.warm,o.neck&&o.neck.color);
       const g=o.glasses&&o.glasses.part;on('hg1',g==='g1');on('hg2',g==='g2');const m=parts.hg1;if(hat==='c1'||hat==='c2'||hat==='c3'){m.rotation.set(.75,0,0);m.position.set(0,.09-(.4*Math.cos(.75)-.4*Math.sin(.75)),.66-(.4*Math.sin(.75)+.4*Math.cos(.75)))}else{m.rotation.set(0,0,0);m.position.set(0,0,0)}
       const t=o.top;on('bv',t&&t.part==='v',t&&t.color);on('bt',t&&t.part==='t',t&&t.color);on('bs',o.shoes,o.shoes&&o.shoes.color)},
     look(rx,ry,rz){HD.rotation.set(hr[0]+rx,hr[1]+ry,hr[2]+rz)}}; q.face(false,true); return q}
-export function makeSolid(e,bin,env,bendy){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Uint16Array(bin,e.p,e.nv*4),4,true));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,e.n,e.nv*4),4,true));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(bin,e.c,e.nv*4),4,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bin,e.i,e.ni),1));const m=furMat({},{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm:{value:V()},uTail:{value:new T.Vector2()},uN:{value:1},uCap:{value:0},uTint:{value:new T.Color('#fff')}},env);m.side=T.DoubleSide;if(bendy)bent(m);return()=>{const o=new T.Mesh(g,m);o.frustumCulled=false;return o}}
+export function makeSolid(e,bin,env,bendy){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Uint16Array(bin,e.p,e.nv*4),4,true));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,e.n,e.nv*4),4,true));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(bin,e.c,e.nv*4),4,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bin,e.i,e.ni),1));const m=furMat({},{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm:{value:V()},uTail:{value:new T.Vector2()},uRun:{value:new T.Vector2()},uN:{value:1},uCap:{value:0},uTint:{value:new T.Color('#fff')}},env);m.side=T.DoubleSide;if(bendy)bent(m);return()=>{const o=new T.Mesh(g,m);o.frustumCulled=false;return o}}
 export const rnd=(a,b)=>a+(b-a)*Math.random();
 
 /* ───── фон-картинка ───── */
@@ -76,6 +79,9 @@ export function backdrop(tex,part){ // part: какую долю картинк�
     vertexShader:'varying vec2 u;uniform float a;uniform vec2 sh;void main(){u=vec2(.5+position.x*.5*a/.75+sh.x,position.y*.5+.5+sh.y);gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader:`varying vec2 u;uniform sampler2D m;uniform float t,k;uniform vec4 pal[3];void main(){vec2 p=u;for(int i=0;i<3;i++){vec2 d=(u-pal[i].xy)*vec2(.75,1.);float w=exp(-dot(d,d)/(pal[i].z*pal[i].z+1e-5))*step(.001,pal[i].z);p+=vec2(sin(t*1.1+float(i)*1.7)*.0065,sin(t*1.6+float(i)*2.3+u.x*14.)*.003)*w;}gl_FragColor=vec4(texture2D(m,vec2(p.x,p.y*k)).rgb,1.);}`});
   const o=new T.Mesh(new T.PlaneGeometry(2,2),m); o.renderOrder=-10; o.frustumCulled=false; return o}
+
+// передний план: лежит на своей глубине, поэтому герои могут быть и перед ним, и за ним
+export function frontdrop(tex){const m=new T.ShaderMaterial({transparent:true,premultipliedAlpha:true,depthWrite:false,toneMapped:false,uniforms:{m:{value:tex},a:{value:.5},k:{value:1},z:{value:0},sh:{value:new T.Vector2()}},vertexShader:'varying vec2 u;uniform float a,z;uniform vec2 sh;void main(){u=vec2(.5+position.x*.5*a/.75+sh.x,position.y*.5+.5+sh.y);gl_Position=vec4(position.xy,z,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D m;uniform float k;void main(){vec4 c=texture2D(m,vec2(u.x,u.y*k));if(c.a<.01)discard;gl_FragColor=c;}'});const o=new T.Mesh(new T.PlaneGeometry(2,2),m);o.renderOrder=5;o.frustumCulled=false;return o}
 
 /* ───── шарики: пена, брызги, искры ───── */
 export class Balls{

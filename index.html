@@ -6,42 +6,39 @@
 <meta name="theme-color" content="#0d1433">
 <title>Наш 2026</title>
 <script async src="https://telegram.org/js/telegram-web-app.js" onload="window.onTg&&onTg()"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="stage">
   <canvas id="c"></canvas>
 
-  <main id="home" hidden>
-    <header><h1></h1><p></p></header>
-    <div id="days"></div>
-  </main>
-  <section id="year" class="tab" hidden></section>
+  <div id="dim"></div>
+  <main id="title" hidden><h1></h1><p></p><button id="ts" class="pri" type="button">Старт</button></main>
+  <div id="film" hidden></div>
+  <section id="map" hidden><div id="mi"></div></section><div id="tst" hidden></div>
+  <section id="album" class="tab" hidden></section>
   <section id="coupons" class="tab" hidden></section>
   <section id="dress" hidden></section>
   <div id="garl" aria-hidden="true" hidden></div>
-  <div id="purse" hidden><span id="pr" hidden><b></b> руб.</span><span id="pb"><img src="assets/coin.webp" alt="Баты"><b>0</b></span></div>
+  <div id="purse" hidden><span id="pr" hidden><b></b> руб.</span><span id="pb"><img src="assets/coin.webp" alt="Монеты"><b>0</b></span></div>
   <button id="snd" type="button" aria-label="Звук" hidden></button>
   <nav id="nav" hidden></nav>
 
   <button id="bk" type="button" aria-label="Назад" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#f3e6cc" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="hud" hidden><div id="lv" aria-label="Жизни"></div><div id="cns"><img src="assets/coin.webp" alt="Монеты"><b id="cn">0</b></div><div id="prog"><i id="pg"></i></div></div>
-  <div id="xch" hidden>
-    <div id="xr"></div>
-    <div id="xd"><div id="xp"></div><div id="xq" aria-live="polite"></div>
-      <div id="xw"><div id="xt"></div><div id="xl"><span>На лотке <b id="xs">0</b> бат</span><em><i id="xb"></i><u id="xf"></u></em></div></div>
-      <div id="xn"></div><div id="xg"><button id="xc" type="button">Убрать всё</button><button id="xo" type="button">Отдать</button></div></div>
-  </div>
+  <div id="game" hidden></div>
   <div id="deal" hidden><div id="dn">Таксист</div><div id="dv" hidden>Терпение<span><i></i></span></div><p id="dt" aria-live="polite"></p><div id="dp"></div><div id="db"></div></div>
-  <div id="say" hidden></div><div id="big" aria-live="polite"></div><div id="hint" hidden><i></i><span></span></div>
-  <div id="card" hidden><div id="nm">Бельчонок</div><p id="tx"></p><button id="go" type="button"></button></div>
+  <div id="big" aria-live="polite"></div><div id="hint" hidden><i></i><span></span></div>
+  <div id="card" hidden><div id="nm"></div><p id="tx"></p><button id="go" type="button"></button><div id="opts" hidden></div></div>
+  <div id="alarm" hidden><div><b>Внимание!</b>Беспилотная опасность</div></div>
   <div id="letter" hidden></div>
   <div id="memo" hidden></div>
   <div id="coupon" hidden></div>
   <div id="toast" role="status" hidden></div>
-  <div id="cur"><span>Летим</span></div>
+  <div id="dream"></div>
+  <div id="cur"><span>Летим</span><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 34l12-3-9-15h8l17 13 34-7c10-2 22-1 24 4s-8 9-17 11l-30 7-19 14h-9l9-13-17 3-5 5H1z" fill="#fff"/></svg></div>
   <div id="load"><p>Зажигаем гирлянды</p><div><i id="bar"></i></div></div>
 </div>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
