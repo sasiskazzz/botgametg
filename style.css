@@ -300,4 +300,4 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 /* фишка стоит у текущей точки: подпись соседней прошлой точки уступает ей место */
 .nd.pv em{margin-top:-12px}.nd.pv em small{display:none}
 /* кабинет: подсказка сверху, чтобы не ложилась на болты и счётчик; болт не мелькает в углу, пока не встал на место */
-#game.office~#hint{top:calc(142px + var(--st));bottom:auto}#ofb button:not([style*="translate"]){visibility:hidden}.mem #ofs{left:24px;right:24px}
+#game.office~#hint{top:calc(142px + var(--st));bottom:auto}#ofb button:not([style*="translate"]){visibility:hidden}.mem #ofs{left:24px;right:24px}.mem #tva,.mem #tvb,.mem #nxe,.mem #jz,.mem #bq{left:21px;right:21px}
