@@ -61,7 +61,7 @@ export function furMat(def,U,env){
  #include <opaque_fragment>`)};
   m.customProgramCacheKey=()=>JSON.stringify(def); return m}
 export function makeSquirrel(d,bin0,env,N,who){
-  const root=new T.Group(),HD=new T.Group(),geo=[]; HD.position.set(...d.hp); root.rotation.order='YXZ'; const hr=d.hr; root.add(HD);
+  const root=new T.Group(),HD=new T.Group(),geo=[]; HD.position.set(...d.hp); root.rotation.order='YXZ'; root.userData.keep=1; const hr=d.hr; root.add(HD);
   const uArm={value:V(0,0,1)},uTail={value:new T.Vector2()},uN={value:N},uRun={value:new T.Vector2()},uCap={value:0},uTone={value:V(1,1,1)},tints={},parts={},rig=who?makeRig(who):null;
   const addParts=(dp,bin1)=>{for(const [k,e] of Object.entries(dp).sort((a,b)=>(b[0]==='fb')-(a[0]==='fb'))){
     const bin=e.bin||bin1,fur=k[0]==='f',g=fur?new T.InstancedBufferGeometry():new T.BufferGeometry();
@@ -76,7 +76,7 @@ export function makeSquirrel(d,bin0,env,N,who){
       const g=o.glasses&&o.glasses.part;on('hg1',g==='g1');on('hg2',g==='g2');const m=parts.hg1;if(/^c/.test(hat||'')){m.rotation.set(.75,0,0);m.position.set(0,.09-(.4*Math.cos(.75)-.4*Math.sin(.75)),.66-(.4*Math.sin(.75)+.4*Math.cos(.75)))}else{m.rotation.set(0,0,0);m.position.set(0,0,0)}
       const t=o.top;on('bv',t&&t.part==='v',t&&t.color);on('bt',t&&t.part==='t',t&&t.color);on('bk',t&&t.part==='k');on('bm',t&&t.part==='m');if(t&&/[km]/.test(t.part)&&parts.bn)parts.bn.visible=parts.bn.visible&&t.part!=='m';on('bs',o.shoes,o.shoes&&o.shoes.color)},
     look(rx,ry,rz){HD.rotation.set(hr[0]+rx,hr[1]+ry,hr[2]+rz)}}; q.face(false,true); return q}
-export function makeSolid(e,bin,env,bendy){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Uint16Array(bin,e.p,e.nv*4),4,true));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,e.n,e.nv*4),4,true));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(bin,e.c,e.nv*4),4,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bin,e.i,e.ni),1));const m=furMat({},{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm:{value:V()},uTail:{value:new T.Vector2()},uRun:{value:new T.Vector2()},uN:{value:1},uCap:{value:0},uTone:{value:V(1,1,1)},uTint:{value:new T.Color('#fff')}},env);m.side=T.DoubleSide;if(bendy)bent(m);return()=>{const o=new T.Mesh(g,m);o.frustumCulled=false;return o}}
+export function makeSolid(e,bin,env,bendy){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Uint16Array(bin,e.p,e.nv*4),4,true));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,e.n,e.nv*4),4,true));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(bin,e.c,e.nv*4),4,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bin,e.i,e.ni),1));const m=furMat({},{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm:{value:V()},uTail:{value:new T.Vector2()},uRun:{value:new T.Vector2()},uN:{value:1},uCap:{value:0},uTone:{value:V(1,1,1)},uTint:{value:new T.Color('#fff')}},env);m.side=T.DoubleSide;m.userData.keep=g.userData.keep=1;if(bendy)bent(m);return()=>{const o=new T.Mesh(g,m);o.frustumCulled=false;return o}}
 export const rnd=(a,b)=>a+(b-a)*Math.random();
 
 /* ───── фон-картинка ───── */
