@@ -81,6 +81,7 @@ export const rnd=(a,b)=>a+(b-a)*Math.random();
 
 /* ───── фон-картинка ───── */
 export function backdrop(tex,part){ // part: какую долю картинки занимает обычный кадр, остальное сверху
+  tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping; // кадр ушёл ниже картинки: пол продолжается, а не тянется полосами
   const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{m:{value:tex},a:{value:.5},t:time,br:{value:1},k:{value:part},sh:{value:new T.Vector2()},pal:{value:[new T.Vector4(.1,.98,.13,0),new T.Vector4(),new T.Vector4()]}},
     vertexShader:'varying vec2 u;uniform float a;uniform vec2 sh;void main(){u=vec2(.5+position.x*.5*a/.75+sh.x,position.y*.5+.5+sh.y);gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader:`varying vec2 u;uniform sampler2D m;uniform float t,k,br;uniform vec4 pal[3];void main(){vec2 p=u;for(int i=0;i<3;i++){vec2 d=(u-pal[i].xy)*vec2(.75,1.);float w=exp(-dot(d,d)/(pal[i].z*pal[i].z+1e-5))*step(.001,pal[i].z);p+=vec2(sin(t*1.1+float(i)*1.7)*.0065,sin(t*1.6+float(i)*2.3+u.x*14.)*.003)*w;}gl_FragColor=vec4(texture2D(m,vec2(p.x,p.y*k)).rgb*br,1.);}`});

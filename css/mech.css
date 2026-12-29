@@ -38,3 +38,5 @@
 #game.office~#hint{bottom:calc(22px + var(--bot))}
 /* долгая загрузка под снегом: выйти можно и отсюда */
 .lz #bk{z-index:9}
+
+@media(max-width:350px){#b2,#bok{font-size:15px;padding:0 6px}}
