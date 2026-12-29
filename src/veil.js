@@ -8,7 +8,7 @@ function shot(){const w=92,h=Math.round(w*X.H/X.W),c=cv(w,h),x=c.getContext('2d'
 let A=null,S=null;
 export const busy=()=>!!(A||S);
 export async function blurIn(){const b=box();b.className='on';A=shot();b.appendChild(A);await an(A,[{opacity:0,transform:'scale(1.02)'},{opacity:1,transform:'scale(1.07)'}],340)}
-export async function blurOut(){const b=box(),a=A,n=shot();A=null;b.insertBefore(n,a);an(n,[{opacity:1,transform:'scale(1.07)'},{opacity:0,transform:'scale(1.02)'}],620,170).then(()=>{n.remove();idle()});await an(a,[{opacity:1},{opacity:0}],400);a.remove();if(b.className==='on')b.className='on free'}
+export async function blurOut(){const b=box(),a=A,n=shot();A=null;if(!a){n.remove();idle();return}b.insertBefore(n,a);an(n,[{opacity:1,transform:'scale(1.07)'},{opacity:0,transform:'scale(1.02)'}],620,170).then(()=>{n.remove();idle()});await an(a,[{opacity:1},{opacity:0}],400);a.remove();if(b.className==='on')b.className='on free'}
 const idle=()=>{const b=box();if(!A&&!S&&!b.querySelector('.vb'))b.className=''};
 // комок снега: из мягких шариков, снизу чуть сиреневый
 let SP=null;const sprites=()=>SP||(SP=[0,1,2,3].map(n=>{const c=cv(128,128),x=c.getContext('2d'),L=n===3?[[64,64,46]]:Array.from({length:9},(_,i)=>{const a=i*2.4+n,r=i?rnd(14,34):0;return[64+Math.cos(a)*r,64+Math.sin(a)*r*.8,rnd(17,29)]});for(const[dy,q]of[[5,'205,214,243'],[0,'252,253,255']])for(const[a,b,r]of L){const g=x.createRadialGradient(a,b+dy,r*.35,a,b+dy,r);g.addColorStop(0,`rgba(${q},1)`);g.addColorStop(1,`rgba(${q},0)`);x.fillStyle=g;x.fillRect(a-r,b+dy-r,r*2,r*2)}return c}));

@@ -9,8 +9,8 @@ export const cam=new T.PerspectiveCamera(36,1,.1,160), scene=new T.Scene();
 const born=new Set();{const add=scene.add.bind(scene);scene.add=(...L)=>{for(const o of L)born.add(o);return add(...L)}}
 X.pans=new Set();X.sweep=()=>{for(const o of born)if(!o.parent){born.delete(o);if(!o.userData.keep)free(o)}if(X.old&&X.old!==X.alt){free(X.old.scene);X.old=null}if(!X.pano||!X.pano.visible){for(const t of X.pans)t.dispose();X.pans.clear()}};
 const GZ='DecompressionStream' in window;
-// сеть моргнула — пробуем ещё, каждая попытка со своим сроком; вечной загрузки не бывает
-const again=async f=>{for(let i=0;;i++){let h;try{return await Promise.race([f(),new Promise((_,n)=>h=setTimeout(()=>n(new Error('долго грузится')),18000+i*9000))])}catch(e){if(i>1)throw e;await wait(500+1100*i)}finally{clearTimeout(h)}}};
+// сеть моргнула — пробуем ещё; если медленно, запускаем вторую попытку, но первую не бросаем: кто раньше докачает. Вечной загрузки не бывает
+const again=f=>new Promise((ok,no)=>{let n=0,live=0,bad=0,end=false;const cap=setTimeout(()=>fin(no,new Error('долго грузится')),180000),fin=(g,v)=>{if(end)return;end=true;clearTimeout(cap);g(v)},go=()=>{if(end)return;n++;live++;const h=setTimeout(()=>n<3&&go(),20000+n*15000);f().then(v=>{clearTimeout(h);fin(ok,v)},e=>{clearTimeout(h);live--;if(live||end)return;if(++bad>2)fin(no,e);else setTimeout(go,1100*bad-600)})};go()});
 export const get=(u,k)=>again(()=>get1(u,k)),im=(u,s,pm)=>again(()=>im1(u,s,pm));
 const get1=(u,k)=>{const z=GZ&&k==='arrayBuffer';return fetch('assets/'+u+(z?'.gz':'')+'?v='+VER).then(r=>{if(!r.ok)throw new Error(u);return r[k]()}).then(b=>{if(!z)return b;const h=new Uint8Array(b,0,2);return h[0]===31&&h[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b})};
 const im1=(u,s,pm)=>new Promise((ok,no)=>new T.TextureLoader().load('assets/'+u+'?v='+VER,t=>{t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;t.generateMipmaps=!!s;t.premultiplyAlpha=!!pm;t.minFilter=s?T.LinearMipmapLinearFilter:T.LinearFilter;ok(t)},0,()=>no(new Error(u))));
