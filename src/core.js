@@ -1,6 +1,6 @@
 // Общая 3D-сцена: загрузка, камеры, герои, частицы, цикл
 import * as T from 'three'; import {cl,mix,sm,V,time,rnd,makeSquirrel,backdrop,frontdrop,Balls,makeSnow} from './world.js'; import * as snd from './sound.js';
-export const VER='4', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const VER='5', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const X={mode:'load',shift:0,pan:0,W:0,H:0,game:null,cover:false,frames:0,shake:0};
 export const WHITE=[1,1,1],GOLD=[1,.8,.28],PINK=[1,.36,.42],TEAL=[.45,.9,.7];
 const TIER=[[2.5,16,8],[2,13,7],[1.7,10,6],[1.4,8,5],[1.15,6,4],[1,4,3]]; let tier=0,ren,ready=false,last=0,ft=0,fn=0; const stage=$('stage');
@@ -12,10 +12,11 @@ export async function load(step){
   ren=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'}); ren.toneMapping=T.NeutralToneMapping; ren.toneMappingExposure=1.05; resize();
   const [meta,bin,n]=await Promise.all([step(get('belki.json','json')),step(get('belki.bin','arrayBuffer')),step(im('bg-n.webp')),step(Promise.all(['400 20px Yeseva One','600 20px Onest'].map(f=>document.fonts.load(f,'Наш 2026'))).catch(()=>0))]);
   X.meta=meta; X.bin=bin; X.env=envMap(); lights(); X.bgN=backdrop(n,1080/1460); X.bg=[X.bgN]; scene.add(X.bgN);
-  X.she=makeSquirrel(meta[0],bin,X.env,16); X.he=makeSquirrel(meta[1],bin,X.env,16); X.ticket=makeTicket(); X.ticket.position.set(0,.74,.64); X.ticket.rotation.set(-.1,0,-.04); X.he.root.add(X.ticket); scene.add(X.she.root,X.he.root);
+  X.she=makeSquirrel(meta[0],bin,X.env,16,'she'); X.he=makeSquirrel(meta[1],bin,X.env,16,'he'); X.ticket=makeTicket(); X.ticket.position.set(0,.74,.64); X.ticket.rotation.set(-.1,0,-.04); X.he.root.add(X.ticket); scene.add(X.she.root,X.he.root);
   X.fx=new Balls(300); X.fx.p=[]; scene.add(X.fx.mesh); X.sh=[blob(),blob()]; scene.add(...X.sh); X.snow=makeSnow(260,[-.6,-.2,-11],[6.6,6.6,-2.5]); scene.add(X.snow); ready=true}
+let gb=0;export const garb=()=>gb||(gb=Promise.all([get('garb.json','json'),get('garb.bin','arrayBuffer')]).then(([m,b])=>{X.she.addParts(m[0].parts,b);X.he.addParts(m[1].parts,b);quality()}).catch(e=>{gb=0;throw e}));
 // места действия: картинка сзади, иногда ещё одна спереди (fz: где она стоит), и свет
-export const SETS={bar:{mood:'eve',pal:.17},studio:{mood:'studio'},cafeout:{mood:'night',snow:1},cafe:{mood:'warm',fz:-.05},room:{mood:'warm'},air:{mood:'day',fz:-1.0},atm:{mood:'eve'},city:{mood:'eve',fz:-1.2},grill:{mood:'eve',fz:.75},tub:{mood:'night',fz:.7},cabin:{mood:'tv',fz:.05},stage:{mood:'candle'},roof:{mood:'night',part:1080/1460,snow:1},office:{mood:'warm'}};
+export const SETS={bar:{mood:'eve',pal:.17},studio:{mood:'studio'},cafeout:{mood:'night',snow:1},cafe:{mood:'warm',fz:-.05},room:{mood:'warm'},air:{mood:'day',fz:-1.0},atm:{mood:'eve'},city:{mood:'eve',fz:-1.2},grill:{mood:'eve',fz:.75},tub:{mood:'night',fz:.7},cabin:{mood:'tv',fz:.05},stage:{mood:'candle'},roof:{mood:'night',part:1080/1460,snow:1},bed:{mood:'warm'},plane:{mood:'day'},lavka:{mood:'eve'},rest:{mood:'warm',fz:1.15},padel:{mood:'day'},range:{mood:'day'},shop:{mood:'day'},office:{mood:'warm'}};
 const have=[];export async function setLoad(...ns){await Promise.all(ns.map(async n=>{if(have.some(q=>q.n===n))return;const c=SETS[n],[b,f]=await Promise.all([im('bg-'+n+'.webp'),c.fz!==undefined?im('fg-'+n+'.webp',0,1):0]);if(have.some(q=>q.n===n))return;const q={n,c,b:backdrop(b,c.part||1)};q.b.visible=false;scene.add(q.b);X.bg.push(q.b);if(f){q.f=frontdrop(f);q.f.visible=false;scene.add(q.f)}have.push(q)}));
   while(have.length>5){const k=have.findIndex(q=>!ns.includes(q.n)&&q!==X.set);if(k<0)break;const q=have.splice(k,1)[0];for(const o of[q.b,q.f])if(o){scene.remove(o);o.material.uniforms.m.value.dispose();o.material.dispose();o.geometry.dispose()}X.bg=X.bg.filter(o=>o!==q.b)}}
 export function start(){view('home');ren.compile(scene,cam);frame(0);requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop)})}
@@ -30,7 +31,7 @@ function makeTicket(){const c=document.createElement('canvas');c.width=550;c.hei
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshBasicMaterial({map:t,toneMapped:false}),e=new T.MeshBasicMaterial({color:'#e8cfa8',toneMapped:false});return new T.Mesh(new T.BoxGeometry(.8,.48,.03),[e,e,e,e,m,m])}
 
 /* частицы */
-export const cheer=()=>[X.she,X.he].forEach((q,i)=>{q.cL=q.cheer=3.4+i*.2;q.cd=i*.22;q.happy=3.6});
+export const say3=0,cheer=()=>[X.she,X.he].forEach((q,i)=>{q.cL=q.cheer=3.4+i*.2;q.cd=i*.22;q.happy=3.6});
 export function burst(x,y,z,n,o={}){const q=X.fx.p;for(let i=0;i<n;i++){if(q.length>=290)q.shift();const a=Math.random()*6.28,s=(o.s??2)*rnd(.4,1);q.push({x,y,z,vx:Math.cos(a)*s+(o.vx||0),vy:Math.sin(a)*s*.7+(o.up??1.6)*rnd(.5,1.2),vz:rnd(-.6,1.2)*(o.dz??1)+(o.vz||0),r:rnd(.03,.09)*(o.r||1),l:0,L:rnd(.45,.95)*(o.L||1),g:o.g??7,c:o.c||WHITE})}}
 function drawFx(dt){const f=X.fx;for(const p of f.p){p.l+=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}f.p=f.p.filter(p=>p.l<p.L);for(let i=0;i<f.n;i++){const p=f.p[i];if(p){f.set(i,p.x,p.y,p.z,p.r*Math.min(1,(1-p.l/p.L)*2.2));f.c.set(p.c,i*3)}else f.set(i,0,0,0,0)}f.flush(true)}
 export const confetti=(x0=1.6,x1=4.6,y=3,z=-7.4)=>{for(let i=0;i<5;i++)burst(rnd(x0,x1),y+rnd(-.6,.6),z,22,{c:[GOLD,PINK,TEAL,WHITE,GOLD][i],s:2.2,up:2.6,g:3.2,L:2,r:.8})};
@@ -38,8 +39,8 @@ export const confetti=(x0=1.6,x1=4.6,y=3,z=-7.4)=>{for(let i=0;i<5;i++)burst(rnd
 /* сцены: home и dress зимой у домика, set: любое место из SETS, deal и road на улице */
 const ROAD=m=>m==='deal'||m==='road', NIGHT=m=>m==='home'||m==='dress'||m==='load';
 // o: {set, she:[x,y,z,масштаб,поворот], he:[…], shift, pan, lift, warm}; координаты от середины сцены
-export function view(m,o={}){X.mode=m;X.o=o;X.pose=null;const N=NIGHT(m),S=ROAD(m),{she,he}=X;X.set=m==='set'?have.find(q=>q.n===o.set):null;X.bgN.visible=N;for(const q of have){q.b.visible=q===X.set;if(q.f)q.f.visible=q===X.set}const cs=X.set&&X.set.c;if(X.street)X.street.show(m);X.snow.visible=N||!!(cs&&cs.snow);X.fx.p.length=0;X.ticket.visible=!!o.ticket;X.shake=0;
-  for(const q of[she,he]){q.root.visible=true;q.cheer=0;q.sleep=0;q.sad=false;q.talk=0;q.uRun.value.x=0;q.root.rotation.set(0,0,0);q.ry=0}lit(N?'night':S?'eve':o.mood||cs.mood);for(const q of[she,he]){q.warm=!(N||(cs&&cs.snow)||o.warm);q.parts.bn.visible=!!q.neck&&!q.warm}for(const s of X.sh)s.material.uniforms.c.value.set(N||(cs&&cs.snow)?'#23306e':S?'#241630':'#4a1f2c');
+export function view(m,o={}){X.mode=m;X.o=o;X.pose=null;const N=NIGHT(m)&&!o.set,S=ROAD(m),{she,he}=X;X.set=o.set?have.find(q=>q.n===o.set):null;X.bgN.visible=N;for(const q of have){q.b.visible=q===X.set;if(q.f)q.f.visible=q===X.set}const cs=X.set&&X.set.c;if(X.street)X.street.show(m);X.snow.visible=N||!!(cs&&cs.snow);X.fx.p.length=0;X.ticket.visible=!!o.ticket;X.shake=0;
+  for(const q of[she,he]){q.root.visible=true;q.cheer=0;q.sleep=0;q.sad=false;q.talk=0;q.uRun.value.x=0;q.root.rotation.set(0,0,0);q.ry=0;q.A=null;q.rig.clear();q.stern=0;q.hush=0}lit(N?'night':S?'eve':o.mood||cs.mood);for(const q of[she,he]){q.warm=!(N||(cs&&cs.snow)||o.warm);q.parts.bn.visible=!!q.neck&&!q.warm}for(const s of X.sh)s.material.uniforms.c.value.set(N||(cs&&cs.snow)?'#23306e':S?'#241630':'#4a1f2c');
   if(X.set)X.set.b.material.uniforms.pal.value[0].z=calm?0:cs.pal||0;X.shift=o.shift||0;X.pan=o.pan||0;X.lift=o.lift||0;
   const put=(q,x,y,z,s,ry)=>{q.bx=x;q.by=y;q.bz=z;q.bs=s;q.ry=ry;q.root.position.set(x,y,z);q.root.scale.setScalar(s)};
   if(m==='set')for(const[q,p]of[[she,o.she],[he,o.he]]){q.root.visible=!!p;if(p)put(q,3.1+p[0],-.13+p[1],-8.4+p[2],p[3],p[4]||0)}
@@ -48,17 +49,19 @@ export function view(m,o={}){X.mode=m;X.o=o;X.pose=null;const N=NIGHT(m),S=ROAD(
   if(m==='deal'){put(she,-1.18,0,1.9,.72,.5);put(he,-.36,0,.7,.76,.62);X.shift=-.17}
   if(m==='road'){she.root.visible=he.root.visible=false;for(const s of X.sh)s.visible=false}
   resize()}
-function mood(q,dt,t){q.happy=Math.max(0,q.happy-dt);q.blink-=dt;if(q.blink<-.13)q.blink=rnd(1.6,4.2);const he=q===X.he,closed=q.sleep||q.cheer>0||q.blink<0||q.happy>.25;q.face(closed,q.sleep?false:q.talk?Math.sin(t*19)>-.1:q.happy>0||q.cheer>0||(!q.sad&&(!he||Math.sin(t*.5)>-.3)))}
-function frame(dt){const t=time.value,{she,he}=X,m=X.mode;
+// хмурые брови и прямой рот для военных
+const bm=new T.MeshStandardMaterial({color:'#2a120c',roughness:.8});function stern(q){if(!q.brows){const g=q.brows=new T.Group();for(const s of[-1,1]){const b=new T.Mesh(new T.CapsuleGeometry(.036,.17,4,10),bm);b.position.set(s*.225,.225,.475);b.rotation.set(0,s*.35,Math.PI/2+s*.42);g.add(b)}const m=new T.Mesh(new T.CapsuleGeometry(.018,.12,4,8),bm);m.position.set(0,-.235,.565);m.rotation.z=Math.PI/2;g.add(m);g.m=m;q.HD.add(g)}q.brows.visible=!!q.stern;if(q.stern){q.parts.hms.visible=false;q.brows.children[2].visible=!q.parts.hmo.visible}}
+function mood(q,dt,t){q.happy=Math.max(0,q.happy-dt);q.blink-=dt;if(q.blink<-.13)q.blink=rnd(1.6,4.2);const he=q===X.he,closed=q.sleep||q.cheer>0||q.blink<0||q.happy>.25;q.face(closed,q.sleep?false:q.talk?Math.sin(t*19)>-.1:q.happy>0||q.cheer>0||(!q.sad&&!q.hush&&!q.stern&&(!he||Math.sin(t*.5)>-.3)));if(q.stern||q.brows)stern(q)}
+function frame(dt){const t=time.value,{she,he}=X,m=X.mode;if(X.alt)X.alt.frame(dt,t);
   // победный танец: прыжок с разворотом, потом подскоки
   const hop=q=>{if(q.cheer>0){q.cheer=Math.max(0,q.cheer-dt);const e=q.cL-q.cheer;q.spin=sm(0,.75,e-q.cd)*Math.PI*2;return e<q.cd?0:e<q.cd+.75?Math.sin((e-q.cd)/.75*Math.PI)*.95:Math.abs(Math.sin((e-q.cd-.75)*6.5))*.42}q.spin=0;return q.happy>0?Math.abs(Math.sin(q.happy*8))*.28:0};
   if(m!=='road'){const dr=m==='dress',sway=dr?.25*Math.sin(t*.7)+(X.turn||0):0;for(const q of[she,he]){const s=q===she?1:-1,k=q.happy>0?2:.5,br=q.sleep?.02*Math.sin(t*1.5):.012*Math.sin(t*2.4+s);q.root.position.set(q.bx,q.by+hop(q),q.bz);q.root.rotation.set(0,q.ry+sway+q.spin,0);q.root.scale.set(q.bs,q.bs*(1+br),q.bs);q.uTail.value.set(0,0);q.up=mix(q.up||0,q.cheer>0?1:0,Math.min(1,dt*9));
       if(q===she)q.uArm.value.set(-.25-.75*q.up+.2*Math.sin(t*(5+7*q.up))*k,.25+.75*q.up-.2*Math.sin(t*(5+7*q.up))*k,1);else q.uArm.value.set(0,0,0);
       q.look(q.sleep?.16:q.talk?.05*Math.sin(t*6):.02*Math.sin(t*1.8+s),(q.talk?.08*Math.sin(t*1.7):0)+(q===she?.12:0)+(q.turn||0),.05*Math.sin(t*(q.happy>0?9:1.5)+s)+(q.sleep?s*.12:0))}}
-  if(X.game&&X.game.frame)X.game.frame(dt,t);if(X.pose)X.pose(dt,t);
+  if(X.game&&X.game.frame)X.game.frame(dt,t);if(X.pose)X.pose(dt,t);if(m!=='road')for(const q of[she,he]){const w=Math.max(q.rig.L[0].tw,q.rig.L[1].tw,q.rig.L[0].w,q.rig.L[1].w);if(w>.01)q.uArm.value.z*=1-w}if(m!=='road')for(const q of[she,he])q.rig.solve(dt);
   if(m!=='road'){[she,he].forEach((q,i)=>{const p=q.root.position,h=Math.max(0,p.y-q.by);X.sh[i].visible=q.root.visible&&!X.o.nosh;X.sh[i].position.set(p.x,q.by+.03,p.z+.1);const k=q.bs*(1-Math.min(.5,h*.35));X.sh[i].scale.set(1.75*k,.8*k,1)});mood(she,dt,t);mood(he,dt,t);if(X.after)X.after(dt,t)}
   drawFx(dt);
-  for(const b of X.bg){const u=b.material.uniforms;u.a.value=X.W/X.H;u.sh.value.set(X.pan,X.shift+(X.lift||0))}if(X.set&&X.set.f){const u=X.set.f.material.uniforms;u.a.value=X.W/X.H;u.sh.value.set(X.pan,X.shift+(X.lift||0))} if(!X.dry)ren.render(scene,cam)}
+  for(const b of X.bg){const u=b.material.uniforms;u.a.value=X.W/X.H;u.sh.value.set(X.pan,X.shift+(X.lift||0))}if(X.set&&X.set.f){const u=X.set.f.material.uniforms;u.a.value=X.W/X.H;u.sh.value.set(X.pan,X.shift+(X.lift||0))} if(!X.dry){if(X.alt)ren.render(X.alt.scene,X.alt.cam);else ren.render(scene,cam)}}
 X.snap=(w,h)=>{frame(0);const c=document.createElement('canvas');c.width=w;c.height=h;const g=ren.domElement,k=Math.max(w/g.width,h/(g.height*.5)),W=w/k,H=h/k;c.getContext('2d').drawImage(g,(g.width-W)/2,g.height*(X.cut??.17),W,H,0,0,w,h);return c.toDataURL('image/jpeg',.78)};
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000;last=now;if(document.hidden||raw<=0||X.cover||X.hold)return;const dt=Math.min(.05,raw);time.value+=dt;
   if(raw<.25){ft+=raw;fn++;if(fn>=45){const a=ft/fn;ft=fn=0;if(a>.0215&&tier<TIER.length-1){tier++;quality()}}} X.frames++;if(X.game&&X.game.tick&&X.go){X.acc=(X.acc||0)+dt;while(X.acc>=1/120){X.game.tick(1/120);X.acc-=1/120}}frame(dt)}

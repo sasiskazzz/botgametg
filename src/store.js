@@ -1,5 +1,5 @@
 // Прогресс: на устройстве и копия в облаке Telegram, чтобы не пропал при переустановке
-const FREE={santa:1,flower:1,sred:1,sgreen:1,santag:1,vteal:1,vcoral:1},KEY='god-2026-3',blank=()=>({v:1,at:0,opened:{},done:{},coupons:{},seen:{},rub:0,bat:0,best:{},own:{...FREE},wear:null});let D=blank(),cloud=null;
+const FREE={santa:1,flower:1,sred:1,sgreen:1,santag:1,vteal:1,vcoral:1},KEY='god-2026-4',blank=()=>({v:1,at:0,opened:{},done:{},coupons:{},seen:{},rub:0,bat:0,best:{},own:{...FREE},wear:null});let D=blank(),cloud=null;
 const parse=s=>{try{const q=JSON.parse(s);return q&&q.v===1?{...blank(),...q,own:{...FREE,...q.own}}:null}catch(e){return null}};
 try{D=parse(localStorage.getItem(KEY))||D}catch(e){}
 export const get=()=>D;

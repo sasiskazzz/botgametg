@@ -1,0 +1,12 @@
+// Позы: каждая — набор чисел, drive плавно ведёт к ней тело, голову, руки и ноги
+import {X,V,cl,mix,sm} from './core.js';
+const K=['x','y','z','rx','ry','rz','lx','ly','lz'],q0=V(0,0,0);
+// o: x,y,z — сдвиг от своего места, rx,ry,rz — поворот тела, lx,ly,lz — голова; h0,h1 — ладони, f0,f1 — ступни в координатах самого героя; w0,w1 — ладони в координатах сцены
+export function drive(q,o,dt,k=8){const A=q.A||(q.A=Object.fromEntries(K.map(n=>[n,0]))),e=1-Math.exp(-dt*k);for(const n of K)A[n]+=((o[n]||0)-A[n])*e;const p=q.root;p.position.x=q.bx+A.x;p.position.y+=A.y;p.position.z=q.bz+A.z;p.rotation.x+=A.rx;p.rotation.y+=A.ry;p.rotation.z+=A.rz;const b=o.still?0:1,t=performance.now()/1000,s=q===X.she?1:-1;q.look(A.lx+(q.talk?.05*Math.sin(t*6):.02*Math.sin(t*1.8+s))*b,A.ly,A.lz+.03*Math.sin(t*1.5+s)*b);
+  if(o.h0)q.rig.to(0,...o.h0,o.ho);if(o.h1)q.rig.to(1,...o.h1,o.ho);if(o.f0)q.rig.to(2,...o.f0);if(o.f1)q.rig.to(3,...o.f1);if(o.w0)hand(q,0,o.w0);if(o.w1)hand(q,1,o.w1)}
+export const seat=(q,o)=>{q.A=Object.fromEntries(K.map(n=>[n,o[n]||0]))}, still=q=>{q.A=null;q.rig.clear()};
+// ладонь к точке сцены: координаты от середины, как в view
+export function hand(q,i,w,o){q.root.updateMatrixWorld(true);q.root.worldToLocal(q0.set(3.1+w[0],-.13+w[1],-8.4+w[2]));q.rig.to(i,q0.x,q0.y,q0.z,o)}
+export const SIT={f0:[-.3,.16,.6],f1:[.3,.16,.6]}, KNEES={h0:[-.32,.42,.5],h1:[.32,.42,.5]}, CHIN={h1:[.16,1.02,.52]}, UP={h0:[-.62,1.62,.15],h1:[.62,1.62,.15]};
+// вещь в лапе: ставит предмет туда, где сейчас ладонь
+export function grip(q,i,o,up=0){q.root.updateMatrixWorld(true);o.position.copy(q.rig.L[i].H);o.position.y+=up;o.position.applyMatrix4(q.root.matrixWorld);return o}
