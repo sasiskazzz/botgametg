@@ -23,7 +23,7 @@ export async function deal(){S=await load();view('deal');X.cover=false;const me=
       if(a.v===-1){left++;me.away=1.6;me.pat=Math.min(1,me.pat+.15);X.she.happy=.6;low=Math.max(12,low-3);const o=p;p=Math.max(low,p-5);if(!await say('Стоп-стоп-стоп! Май фрэнд, кам бэк! Спешл прайс!'))return;price(p,o);continue}
       if(a.v>=low&&Math.random()<.75){p=a.v;price(p,C.ask);if(!await say('Окей… Фор ю, онли тудэй!'))return;done=true;break}
       me.pat-=p-a.v>7?.45:.27;nerve(Math.max(0,me.pat));if(me.pat<=0){bye=true;break}rage(1);const o=p;p=Math.max(low,p-(1+Math.random()*3|0));if(!await say(`${a.v}?! Ноу-ноу-ноу! ${p} бат!`,1))return;price(p,o)}
-    if(done){cat.angry=false;me.rage=0;nerve(-1);X.she.happy=X.he.happy=1.4;snd.win();ui.buzz('success');burst(.4,2.2,1.5,30,{c:GOLD,s:2.2,up:2.4,g:4});if(!await say('Дил! Гуд прайс фор ми, гуд прайс фор ю. Гоу-гоу-гоу!'))return;await more('Поехали!');return ok()?{two:true,price:p}:undefined}
+    if(done){/* за байком бежит тот же таксист, в той же шапке */S.walk[0].wear({head:{part:'c3',color:C.hat},top:{part:'v',color:C.top}});cat.angry=false;me.rage=0;nerve(-1);X.she.happy=X.he.happy=1.4;snd.win();ui.buzz('success');burst(.4,2.2,1.5,30,{c:GOLD,s:2.2,up:2.4,g:4});if(!await say('Дил! Гуд прайс фор ми, гуд прайс фор ю. Гоу-гоу-гоу!'))return;await more('Поехали!');return ok()?{two:true,price:p}:undefined}
     // довели: психанул и уехал
     nerve(0);rage(3);if(!await say('Ю килинг ми! Бай-бай! Гоу волкинг!',1))return;price(0);nerve(-1);$('deal').hidden=true;X.she.sad=X.he.sad=true;await drive(S.bike);if(!ok())return;me.used=1;await wait(350);if(!ok())return;$('deal').hidden=false;X.she.sad=X.he.sad=false;
     // вместо байка подъезжает тук-тук
