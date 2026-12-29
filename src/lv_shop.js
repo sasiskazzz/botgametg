@@ -3,7 +3,7 @@ import {T,X,$,scene,V,burst,cl,mix,sm,rnd,confetti,cast,dollParts,time,GOLD,WHIT
 const HOME={she:[-.6,0,.2,.7,.25],he:[.6,0,.1,.72,-.25]};
 export async function shop(c){await c.load('shop');await c.garb();await c.phu();const mk=await load(),{she,he}=X,{ui}=c;
   const see=(o={})=>{c.view('set',{set:'shop',...HOME,shift:-.045,...o});const d=cast('doll',1.12,.12,-1.25,.78,-.1);dollParts(X.garb);d.calm=1;return d};let doll;
-  await c.scene(()=>{c.film('День концерта','Бангкок, магазин 24 часа');doll=see()});await c.say('she','Так. Берём воду и сразу на концерт.');await c.say('he','Конечно. Одну воду.');await c.say('she','Ого, тут можно самим намешать напиток!','Намешать');c.hide();
+  await c.scene(()=>{c.film('День концерта','Бангкок, магазин 24 часа','5 декабря');doll=see()});await c.say('she','Так. Берём воду и сразу на концерт.');await c.say('he','Конечно. Одну воду.');await c.say('she','Ого, тут можно самим намешать напиток!','Намешать');c.hide();
   await c.scene(()=>{c.film();doll=see({she:[-.85,0,-.1,.5,.4],he:[.45,0,-.2,.52,-.3],shift:-.3})});const sc=await mix_(c);
   await c.scene(()=>{ui.game();doll=see()});await(sc?c.say('he','Идеально. Я теперь вижу звуки.'):c.say('he','Половина на полу. Но вторая половина огонь.'));await c.say('she','Смотри: треугольные сэндвичи!');await c.say('he','Сколько берём?');await c.say('she','Ну… на дорожку.','Берём');c.hide();
   await sandwiches(c,mk);

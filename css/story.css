@@ -43,3 +43,8 @@
 .cap b{font-size:26px}.cap small{margin-top:3px}
 @keyframes capt{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 .strip.n1{grid-template-columns:1fr}#memo .strip.n1{max-width:290px}
+/* спор о чемоданах */
+#rwt{position:absolute;left:0;right:0;top:calc(var(--st) + 84px);text-align:center;pointer-events:none!important}#rwt b{display:inline-block;padding:8px 20px 10px;border-radius:16px;background:var(--paper);font-family:var(--ti);font-weight:400;color:#1f6b50;box-shadow:0 8px 24px rgba(8,10,34,.45);transform:translateX(14%) rotate(3deg);animation:pop .22s cubic-bezier(.3,1.9,.5,1)}#rwt .she{color:var(--red);transform:translateX(-14%) rotate(-3deg)}
+#rwb{position:absolute;left:28px;right:28px;width:auto;max-width:360px;margin:auto;bottom:calc(9% + var(--bot));height:64px;font-size:24px;touch-action:manipulation}
+#st .two{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin-top:auto}#st .two .pri{margin:0;font-size:16px;line-height:1.15;padding:0 8px;height:56px}
+#st .tks i{width:136px;padding:12px 8px 13px;font-family:Onest,sans-serif;font-style:normal}#st .tks strong{display:block;font:400 40px/1 var(--ti);letter-spacing:1px}#st .tks em{display:block;margin:3px 0 7px;font:500 13px/1.15 Onest,sans-serif;color:#ffd9a8}
