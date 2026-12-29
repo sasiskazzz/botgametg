@@ -1,11 +1,14 @@
 import sys,time; sys.path.insert(0,'/home/claude/qa'); from t import *; from t import OUT,ROOT
-import os; LIM=int(os.environ.get('LIM','150')); ids=sys.argv[4:]; W,H,PT=map(int,sys.argv[1:4]); names=[]
-SOLVE={'photo':"()=>{const P=window.PH;if(P&&!P.off){P.n=P.shots.length;P.set('wait',.02,'');APP.X.held(3);P.set('go',9,'Замерли! Снимай');P.cool=0;APP.X.held(26);for(let i=0;i<2;i++)APP.X.once(.03,3);P.shot()}else APP.X.held(8)}",
+import os; LIM=int(os.environ.get('LIM','150')); ids=sys.argv[4:]; WANT=[w for w in os.environ.get('WANT','').split('|') if w]; GS=[int(q) for q in os.environ.get('GS','').split(',') if q]; W,H,PT=map(int,sys.argv[1:4]); names=[]
+SOLVE={'photo2':"()=>{const P=window.PH,n=P.next();if(n){n.click();return}const k=window.PK=(window.PK??-1)+1;P.run(['Обняться','Прыгнуть','Лечь','Поцелуй в щёку',''][k%5]);if(k===1)P.spawn('sign');if(k===3)P.spawn('balls');APP.X.held(46);if(k===4){P.fin();return}APP.X.once(.03,3);P.shot();APP.X.held(12)}",
+'site':"()=>{APP.X.held(3);const g=document.getElementById('game'),q=x=>g.querySelector(x);if(q('.cpg')){if(q('h4').textContent.startsWith('Похоже'))return;const n=q('.cpg .on')?1:0;if(!n){for(const i of(window.CP=(window.CP||0)+1)===1?[0,1]:[0,2,4,5])q('[data-k=\"'+i+'\"]').click();return}q('[data-k=go]').click();if(q('h4').textContent.includes('Ещё раз'))for(const b of g.querySelectorAll('.cpg .on'))b.click();return}const b=q('[data-k]');b&&!b.disabled&&!b.hidden&&b.click()}",
+'bts':"()=>{if(document.querySelector('#bt.wv')){window.BW.go((window.WV=(window.WV||0)+1)%2?1:-1);APP.X.held(22);return}const q=window.BT;const n=q.L.find(o=>!o.d);for(let i=0;i<14;i++){APP.X.held(1);const n=q.L.find(o=>!o.d);if(n&&Math.abs(n.t-q.clk())<.05)q.tap()}}",
+'photoX':"()=>{const P=window.PH;if(P&&!P.off){P.n=P.shots.length;P.set('wait',.02,'');APP.X.held(3);P.set('go',9,'Замерли! Снимай');P.cool=0;APP.X.held(26);for(let i=0;i<2;i++)APP.X.once(.03,3);P.shot()}else APP.X.held(8)}",
 'menu':"()=>{window.MN=(window.MN??-1)+1;document.querySelectorAll('.menu button')[[1,0][window.MN%2]].click()}",
 'globe':"()=>APP.X.held(12)",
-'bag':"()=>{const b=window.BG;if(!b.did){b.did=1;document.getElementById('b2').click();return}const L=['docs','ring','money','cosm','food','swim','cream','charge','dress','shirts','flip','aid'];const k=L.find(k=>!b.put()[k]);if(k){b.place(k,b.fit(k))}else document.getElementById('bok').click()}",
-'money':"()=>{const g=document.getElementById('game'),q=s=>g.querySelector(s);if(q('.fork')){const w=window.MW=(window.MW||0)+1;q(`[data-k=\"${['air','atm','city'][Math.min(2,w-1)]}\"]`).click()}else if(q('.as')){const b=q('.as button:last-child');b&&(g.textContent.includes('FEE')&&!window.MF?(window.MF=1,b.click()):(g.textContent.includes('FEE')?q('.as button').click():b.click()))}else if(q('.res'))(q('.res .sec')||q('.res .pri')).click();else if(q('.cnt'))(q('h3').textContent.includes('1000 бат?')?q('.sec'):q('.pri')).click()}",
-'piano':"()=>{const p=window.PN;for(const q of p.notes)if(!q.d1&&Math.abs(q.t-p.T())<.12)p.tap(q.l);APP.X.once(.05,3)}",
+'bag':"()=>{if(window.BG.busy()){if(document.querySelector('.ov')){PT.hit();APP.X.held(6)}else APP.X.held(3);return}const b=window.BG;if(!b.did){b.did=1;document.getElementById('b2').click();return}const L=['docs','ring','money','cosm','food','swim','cream','charge','dress','fen','pot','shirts','flip','aid'];const k=L.find(k=>!b.put()[k]&&!(k==='pot'&&window.PT));if(k){b.place(k,b.fit(k))}else document.getElementById('bok').click()}",
+'money':"()=>{const g=document.getElementById('game'),q=s=>g.querySelector(s);if(q('.fork')){const w=window.MW=(window.MW||0)+1;q(`[data-k=\"${['air','atm','city'][Math.min(2,w-1)]}\"]`).click()}else if(q('.as')){const b=q('.as button:last-child');b&&(g.textContent.includes('КОМИССИЯ')&&!window.MF?(window.MF=1,b.click()):(g.textContent.includes('КОМИССИЯ')?q('.as button').click():b.click()))}else if(q('.res'))(q('.res .sec')||q('.res .pri')).click();else if(q('.cnt'))(q('h3').textContent.includes('1000 бат?')?q('.sec'):q('.pri')).click()}",
+'piano':"()=>{const p=window.PN;if(p.stat()[4]){p.step(.01);p.again();return}for(let i=0;i<34;i++){for(const q of p.notes)if(!q.d1&&Math.abs(q.t-p.T())<.03)p.tap(q.l);p.step(.03)}}",
 'sky':"()=>{const s=window.SK;const q=document.querySelector('#skq .pri');if(q&&!document.getElementById('skq').hidden){q.click();window.LOSE=(window.LOSE||0)+1}APP.X.held(2);const v=APP.X.she.root.position.clone(),e=document.getElementById('skt'),L=document.getElementById('stage').getBoundingClientRect().left,T=o=>{v.copy(o).project(APP.cam);e.onpointerdown({clientX:(v.x*.5+.5)*APP.X.W+L,clientY:(.5-v.y*.5)*APP.X.H})};if(s.ds().some(d=>d.hard&&!d.dead))s.charge();const f=s.fs().find(f=>!f.gone);if(f)T(f.m.position);else{const d=s.ds().filter(d=>!d.dead&&!d.mark&&d.k>.1).sort((a,b)=>b.k-a.k)[0];if(d)T(d.o.position)}}",
 'office':"()=>{const o=window.OF;APP.X.held(4);const b=o.bd&&o.bd();if(b){const i=b.fx.findIndex(f=>!f.done);if(i>=0){b.hold=i;if(b.fx[i].h)b.fx[i].k=1;APP.X.held(8)}else APP.X.held(6);return}const c=o.cur();if(!c)return;if(!c.a){c.a=1;o.call(o.she);return}if(c.q.two&&c.a===1){c.a=2;APP.X.held(30);o.strain();APP.X.held(4);return}if(c.q.two&&c.a===2){c.a=3;o.call(o.he);return}APP.X.held(30);if(!c.b){c.b=1;return}o.put()}",
 'bbq':"()=>{for(let k=0;k<4;k++){APP.X.held(4);const q=BQ;q.S.forEach((z,i)=>{if(z.off||z.f)return;const d=1-z.up;if(z.s[d]>.86&&z.s[z.up]<.74)q.flip(z,1);else if(z.s[0]>=.75&&z.s[1]>=.75)q.take(z)})}}",
@@ -41,7 +44,9 @@ with app(W,H,1,None,PT) as g:
             if st['memo']: g.wait_for_timeout(300); shot(f'{id}{n}m'); n+=1; g.evaluate("document.querySelector('#memo .x').click()"); g.wait_for_timeout(200); continue
             if st['card']:
                 g.evaluate("document.getElementById('card').onpointerdown({target:0})")
-                if st['set']!=last or st['op']: 
+                tx=g.evaluate("document.getElementById('tx').textContent"); hw=[w for w in WANT if w in tx]
+                if hw: WANT.remove(hw[0]); g.wait_for_timeout(300); g.evaluate('if(!APP.X.cover)APP.X.held(14)'); shot(f'{id}W{n}'); n+=1
+                elif not WANT and not os.environ.get('WANT') and (st['set']!=last or st['op']): 
                     g.wait_for_timeout(700); shot(f'{id}{n}'); n+=1; last=st['set']
                 g.evaluate("()=>{const o=document.getElementById('opts');if(!o.hidden){const b=[...o.querySelectorAll('button')];(id=>{const i=window.PI=(window.PI||0)+1;b[b.length-1].click()})()}else if(!document.getElementById('go').hidden)document.getElementById('go').click()}"); g.wait_for_timeout(130); continue
             if st['deal']:
@@ -61,9 +66,11 @@ with app(W,H,1,None,PT) as g:
                 g.evaluate(AI,170); g.wait_for_timeout(60); continue
             if st['game']:
                 gs+=1; st['game']=st['game'].split()[0]
-                gg=st['game']; seen[gg]=seen.get(gg,0)+1; lim={'photo':3,'tik':4,'wheel':4,'nails':5,'bbq':3,'jz':3,'casej':3,'office':0,'padel':3,'range':6,'sky':3,'walk':5}.get(gg,2)
-                if (gg=='office' and seen[gg] in (3,7,9,12,20,34,48,62,75)) or (gg!='office' and seen[gg]<=lim*3 and seen[gg]%3==1): shot(f'{id}{n}g{gs}')
-                g.evaluate(SOLVE[st['game']]); g.wait_for_timeout({'photo':700,'menu':600,'bag':350,'money':900,'nails':500,'box3':500,'casej':1100,'jz':600,'swg':250}.get(st['game'],60)); continue
+                gg=st['game']; seen[gg]=seen.get(gg,0)+1; lim={'photo2':4,'piano':9,'site':12,'bts':7,'bag':9,'tik':4,'wheel':4,'nails':5,'bbq':3,'jz':3,'casej':3,'office':0,'padel':3,'range':6,'sky':3,'walk':5}.get(gg,2)
+                if os.environ.get('WANT') or GS:
+                    if gs in GS: shot(f'{id}G{gs}')
+                elif (gg=='office' and seen[gg] in (3,7,9,12,20,34,48,62,75)) or (gg!='office' and seen[gg]<=lim*3 and seen[gg]%3==1): shot(f'{id}{n}g{gs}')
+                g.evaluate(SOLVE[st['game']]); g.wait_for_timeout({'photo2':900,'piano':30,'menu':600,'bag':350,'site':450,'money':900,'nails':500,'box3':500,'casej':1100,'jz':600,'swg':250}.get(st['game'],60)); continue
             g.evaluate("if(!APP.X.cover)APP.X.once(.05,3)"); g.wait_for_timeout(90)
         print(id,round(time.time()-t0,1),'готово' if st['map'] else 'ЗАВИСЛО '+str(st),g.evaluate("[APP.store.get().bat,APP.store.get().rub,Object.keys(APP.store.get().coupons).join()]"))
         g.wait_for_timeout(400)
