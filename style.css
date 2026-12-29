@@ -295,3 +295,5 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #nl>svg{margin-top:30px}
 @media(max-height:620px){.sts{padding:9px;gap:6px;bottom:calc(76px + var(--bot))}.sts button{height:56px}.stt{top:calc(62px + var(--st));font-size:18px}#sok{bottom:calc(14px + var(--bot))}}
 .who button{position:relative}.who button:after{content:"";position:absolute;inset:-4px 0}
+@media(max-height:620px){#memo{gap:10px;padding:12px}#memo figure{max-width:270px;padding:10px 10px 12px}#memo figcaption{padding:9px 6px 0}#memo h2{font-size:21px;margin:2px 0 5px}#memo .pri{flex:none;height:48px}#tst button{white-space:nowrap}}
+#memo .pri{flex:none}
