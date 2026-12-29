@@ -37,7 +37,7 @@ export function furMat(def,U,env){
  float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}`).replace('#include <color_fragment>',`
  diffuseColor.rgb=vC;
  #ifdef FUR
-  diffuseColor.rgb*=uTone;
+  {float mx=max(vC.r,max(vC.g,vC.b)),mn=min(vC.r,min(vC.g,vC.b));diffuseColor.rgb*=mix(vec3(1.),uTone,smoothstep(.35,.8,(mx-mn)/(mx+.001)));}
  #endif
  #ifdef TINT
   {float a=max(vC.r,max(vC.g,vC.b)),b=min(vC.r,min(vC.g,vC.b));diffuseColor.rgb*=mix(uTint,vec3(1.),smoothstep(.1,.3,(a-b)/(a+.001)));}
@@ -53,7 +53,7 @@ export function furMat(def,U,env){
   roughnessFactor=mix(.72,.14,step(.75,vG));
  #endif`).replace('#include <opaque_fragment>',`
  #ifdef FUR
-  float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=rm*(vC*.75+vec3(.10,.05,.06))*vec3(1.15,.9,.95);
+  float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6); outgoingLight+=rm*(diffuseColor.rgb*.75+vec3(.10,.05,.06))*vec3(1.15,.9,.95);
  #endif
  #ifndef FUR
   if(vG>.25&&vG<.75)outgoingLight=vC*1.55+vec3(.05);

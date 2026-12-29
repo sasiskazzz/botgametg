@@ -4,9 +4,11 @@
 
 - `src/days.js` — остановки карты, имена героев, купоны, вещи, цены. `soon:1` — уровень ещё готовится и никого не задерживает. **Перед подарком поставить `TEST=0`**: кнопки проверки исчезнут.
 - `src/story.js` — сценарии: кто что говорит и что происходит на каждой остановке.
-- Игры: `photo.js` фотосессия, `drinks.js` кофейня, `bag.js` чемодан, `globe.js` перелёт, `money.js` где взять баты, `piano.js` концерт, `sky.js` тревога, `office.js` кабинет, `ride.js` и `street.js` байк.
+- Игры: `photo.js` фотосессия, `drinks.js` кофейня, `bag.js` и `lv_case.js` чемодан, `globe.js` перелёт, `lv_plane.js` самолёт, `money.js` баты, `lv_phone.js` телефон, `lv_shop.js` магазин, `lv_sea.js` Калининград, `lv_wheel.js` колесо удачи, `lv_bday.js` дни рождения и падл, `lv_range.js` стрельбище, `sky.js` тревога, `ride.js` и `street.js` байк, `piano.js` концерт, `office.js` и `lv_nails.js` кабинет, `lv_bbq.js` и `lv_tub.js` дача, `lv_series.js` сериал.
+- Стили: `style.css` общий, `css/story.css` сюжетные уровни, `css/mech.css` игры.
 - `rig.js` и `poses.js` — руки и ноги, которые гнутся, и позы. `main.js` — экраны и карта, `core.js` и `world.js` — 3D, `sound.js` — звук, `store.js` — сохранение.
-- Голоса: `assets/v`, список реплик в `tools/voices.json`. После правки реплик запустить `tools/voice.py` (голоса Piper: denis, irina, ruslan, dmitri, joe), сирена и таксист — `tools/clips.py`. Реплика без файла просто звучит щелчками.
+- Голоса: короткое бормотание без слов, `assets/v`, собирает `tools/babble.py`. Сирена и диктор — `tools/clips.py`.
+- Проверка: `tools/qa/tour.py ширина высота порт уровень…` сам проходит уровни и делает снимки.
 - Поменять фон места: картинка `assets/bg-<место>.webp` 1215×1620 (у крыши 1215×2190), передний план `fg-<место>.webp` с прозрачностью. Фото в альбоме: `assets/a-*.webp` и `m*.webp`, квадратные.
 - `game.js` собирается: `npm i three@0.188 esbuild && npx esbuild src/main.js --bundle --minify --format=iife --target=es2020,safari15 --outfile=game.js`
 - После правок поднять номер `?v=` в `index.html` и `VER` в `src/core.js`.

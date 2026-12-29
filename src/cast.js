@@ -1,0 +1,5 @@
+// Кот на ролях: кассир, стюардесса, инструктор. Модель из уличной сцены, поэтому сначала c.phu()
+import {X,scene,rnd} from './core.js';
+// o: x,y,z от середины сцены, s — рост, ry — поворот, hat, top — цвета
+export function cat(c,o){const W=X.street.walk[0];W.root.removeFromParent();scene.add(W.root);W.root.position.set(3.1+o.x,-.13+(o.y||0),-8.4+o.z);W.root.scale.setScalar(o.s||.9);W.root.rotation.set(0,o.ry??-.15,0);W.angry=false;W.uRun.value.set(0,0);W.wear({head:o.part?{part:o.part,color:o.hat}:{part:'c3',color:o.hat||'#c8283c'},top:{part:'v',color:o.top||'#2a4f96'},glasses:o.glasses&&{part:o.glasses}});W.shells(9);W.blink=2;W.home=o;c.clean(()=>{W.root.removeFromParent();X.street.run.add(W.root);W.root.rotation.order='YXZ'});
+  W.tick=(dt,t)=>{W.blink-=dt;if(W.blink<-.12)W.blink=rnd(1.5,4);W.look(W.talk?.05*Math.sin(t*6):.02*Math.sin(t*2),.1*Math.sin(t*.8)+(o.ly||0),.03*Math.sin(t*1.3));W.face(W.blink<0,W.talk?Math.sin(t*19)>-.1:true);const a=W.talk?.5:.15;W.uArm.value.set(-.2-a+.2*Math.sin(t*5)*a,.2+a-.2*Math.sin(t*5)*a,1);W.root.position.y=-.13+(o.y||0)+(W.talk?.02*Math.abs(Math.sin(t*9)):0)};return W}

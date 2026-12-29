@@ -1,4 +1,4 @@
-# Готовые звуки: сирена с диктором, ругань таксиста, толпа
+# Готовые звуки: сирена с диктором и отбой
 import sys,subprocess,os; sys.path.insert(0,'/tmp'); import numpy as np,soundfile as sf
 from say import say
 O='/home/claude/botgametg/assets/v/x-'; R=24000; rng=np.random.default_rng(3)
@@ -23,9 +23,3 @@ if __name__=='__main__':
     s=siren(len(v)/R+.01)[:len(v)]; g=np.ones(len(v));e=abs(v)>.02;g=np.convolve(np.where(e,.24,1.),np.ones(6000)/6000,'same'); save('alarm',rev(v*.95+s*g*.75,1.8,.4))
     save('siren',siren(7.6*2)[:int(R*15.2)],'40k')
     save('allclear',rev(c([P(.2),radio('Граждане!'),P(.4),radio('Отбой воздушной тревоги!')]),1.6,.38))
-    # таксист злится: английский вперемешку с неразборчивым
-    M=['Ay ay ay! What the hell!','Oh my God! Are you crazy, my friend?','Damn it! Damn damn damn!','Bloody hell! No no no!','Aroi mak kap wadee kapoon bullshit!','Holy moly! You kill me!','Nuk tuk mai dai! Crap!','What the heck, my friend!','Shabala bala kong! God damn!','Jesus! Look at the road!']
-    for i,t in enumerate(M):
-        a,r=say('en_US-joe-medium',t,1.25,.95,1.1); a=res(a/abs(a).max(),r,1.17); a=np.tanh(bp(a,140,7000)*2.4); save(f'mad{i}',a,'48k')
-    for i,t in enumerate(['Mm, kap kap, too cheap, too cheap.','Bala bala, crazy tourist, mm.','Aroi mai, no money, no honey.','Shuka laka, my poor bike.']):
-        a,r=say('en_US-joe-medium',t,1.15,.8,1.); a=res(a/abs(a).max(),r,1.1); save(f'grum{i}',np.tanh(bp(a,120,5200)*1.7),'40k')
