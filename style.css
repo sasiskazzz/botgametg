@@ -208,7 +208,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .menu i{position:relative;flex:1;width:46px;max-height:70px;margin-bottom:5px;border-radius:6px 6px 12px 12px;box-shadow:inset 0 0 0 2.500px rgba(60,40,30,.3);background:var(--g)}.menu i:before{content:"";position:absolute}.gl-ice{--g:linear-gradient(#7a4a2a,#b8845a 34%,#e8d0ac 62%,#fdf6e8)}.gl-mat{--g:linear-gradient(#6fa83a,#90c258 44%,#dcebbd 62%,#fdfaf0)}.gl-ice:before,.gl-mat:before{left:25px;top:-9px;width:5px;height:34px;border-radius:3px;background:#d8303a;rotate:12deg}.gl-ice u,.gl-mat u{position:absolute;left:8px;top:5px;width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.65);rotate:14deg;box-shadow:15px 6px 0 rgba(255,255,255,.5)}
 .menu .gl-cap,.menu .gl-coc,.menu .gl-raf{align-self:center;max-height:42px;width:56px;margin-top:auto;border-radius:5px 5px 24px 24px;background:linear-gradient(var(--t) 0 9px,#fffdf6 9px)}.gl-cap{--t:#c98a58}.gl-coc{--t:#5f3826}.gl-raf{--t:#efd8b0}.gl-cap:after,.gl-coc:after,.gl-raf:after{content:"";position:absolute;right:-13px;top:9px;width:13px;height:17px;border:3px solid #e8dcc4;border-left:0;border-radius:0 9px 9px 0}.gl-coc u{position:absolute;left:12px;top:-5px;width:11px;height:10px;border-radius:4px;background:#fff;box-shadow:12px 1px 0 #ffd8e0,22px 0 0 #fff}.gl-cap u{position:absolute;left:22px;top:1px;width:11px;height:7px;border-radius:50%;background:#fff3dc}.gl-hal{--g:linear-gradient(#fff6ea 0 22%,#c89a6a 22% 52%,#f6ead4 52%)}.gl-hal u{position:absolute;left:6px;right:6px;top:-6px;height:10px;border-radius:50% 50% 0 0;background:radial-gradient(circle at 30% 40%,#b8843f 0 2px,transparent 3px),radial-gradient(circle at 62% 60%,#a87030 0 2px,transparent 3px),#fff6ea}
 /* глобус */
-.globe .gin{pointer-events:none}.globe h2{position:absolute;left:0;right:0;width:max-content;max-width:calc(100% - 36px);margin:auto;padding:9px 20px 11px;border-radius:14px;background:rgba(13,20,51,.74);top:calc(74px + var(--st));text-align:center;font:400 min(31px,7.8vw)/1.1 var(--ti);color:#fff3d6;text-shadow:0 2px 14px #0a1034}.globe b{position:absolute;left:0;top:0;margin:-34px 0 0 12px;padding:4px 10px 5px;border-radius:8px;background:rgba(13,20,51,.7);color:#d5dcf4;font:600 15px/1.1 Onest,sans-serif;white-space:nowrap}.globe b.a{background:#fdf6e6;color:var(--ink)}.globe b.b{background:#ffd98a;color:#3b2608}
+.globe .gin{pointer-events:none}.globe h2{position:absolute;left:0;right:0;width:max-content;max-width:calc(100% - 36px);margin:auto;padding:9px 20px 11px;border-radius:14px;background:rgba(13,20,51,.74);top:calc(74px + var(--st));text-align:center;font:400 min(31px,7.8vw)/1.1 var(--ti);color:#fff3d6;text-shadow:0 2px 14px #0a1034}
 /* чемодан: крышка, молния, замки, наклейки */
 .shut #shelf,.shut #bfoot{opacity:0;transition:opacity .3s;pointer-events:none}.shut #cases{transition:none;transform:none}.shut .cs:after{display:none}
 
@@ -289,7 +289,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:350px){#purse span{height:44px}#hud,#purse.game{left:64px}#skh,#oft,#flt,#scr,#rgh{left:64px;right:64px}}
 #flt i{margin:0 12px}
 /* воспоминание: тёплый тон наложением, без фильтра на холст; панели не лезут на перфорацию */
-#stage.mem:after{background-color:rgba(255,178,96,.1)!important}.mem #card,.mem #hint,.mem #wk{left:24px;right:24px}.mem #win{padding-left:24px;padding-right:24px}.mem #bk{left:22px}.mem #snd{right:22px}.mem #skh,.mem #oft,.mem #flt,.mem #scr,.mem #rgh{left:74px;right:74px}.mem #amb{right:74px}
+#stage.mem:after{background-color:rgba(255,178,96,.1)!important}.mem #card,.mem #hint,.mem #wk,.mem #eat,.mem #eb,.mem #blw{left:24px;right:24px}.mem #win{padding-left:24px;padding-right:24px}.mem #bk{left:22px}.mem #snd{right:22px}.mem #skh,.mem #oft,.mem #flt,.mem #scr,.mem #rgh{left:74px;right:74px}.mem #amb{right:74px}
 #load .pri{max-width:260px;font-family:Onest,sans-serif}
 /* коготки не заходят на заголовок */
 #nl>svg{margin-top:30px}
@@ -297,3 +297,5 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .who button{position:relative}.who button:after{content:"";position:absolute;inset:-4px 0}
 @media(max-height:620px){#memo{gap:10px;padding:12px}#memo figure{max-width:270px;padding:10px 10px 12px}#memo figcaption{padding:9px 6px 0}#memo h2{font-size:21px;margin:2px 0 5px}#memo .pri{flex:none;height:48px}#tst button{white-space:nowrap}}
 #memo .pri{flex:none}
+/* фишка стоит у текущей точки: подпись соседней прошлой точки уступает ей место */
+.nd.pv em{margin-top:-12px}.nd.pv em small{display:none}
