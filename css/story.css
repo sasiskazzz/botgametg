@@ -20,7 +20,7 @@
 #st .sh{animation:no .35s;color:var(--red)}
 #st .cpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 #st .cpg button{height:62px;border-radius:12px;background:#efe3cf;display:grid;place-items:center;transition:transform .12s,background .12s}#st .cpg button:active{transform:scale(.95)}
-#st .cpg img{max-width:74px;max-height:50px;object-fit:contain}#st .cpg .on{background:#ffe0a0;box-shadow:inset 0 0 0 3px var(--gold)}
+#st .cpg img{max-width:74px;max-height:50px;object-fit:contain;border-radius:8px;filter:drop-shadow(0 0 1px rgba(74,38,28,.75)) drop-shadow(0 2px 2px rgba(74,38,28,.25))}#st .cpg .on{background:#ffe0a0;box-shadow:inset 0 0 0 3px var(--gold)}
 #st .fld{position:relative;width:100%;height:164px;border-radius:14px;background:#efe3cf}
 #st .chk{position:absolute;display:flex;align-items:center;gap:10px;height:52px;padding:0 15px 0 11px;border-radius:12px;background:#fffdf6;box-shadow:0 4px 14px rgba(60,40,30,.25);font-weight:600;font-size:16px;white-space:nowrap;transform:translate(-50%,-50%);transition:left .22s cubic-bezier(.3,1.4,.5,1),top .22s cubic-bezier(.3,1.4,.5,1)}
 #st .chk i{width:26px;height:26px;border-radius:7px;box-shadow:inset 0 0 0 3px #b8a890}#st .chk.on i{background:#1f8f5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l5 5 9-11'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:none}
