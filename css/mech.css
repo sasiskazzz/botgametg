@@ -40,3 +40,5 @@
 .lz #bk{z-index:9}
 
 @media(max-width:350px){#b2,#bok{font-size:15px;padding:0 6px}}
+@media(max-width:350px){#scr{gap:5px!important;padding:0 8px!important}#scr span{font-size:12px!important}#scr b{font-size:21px!important;min-width:0!important}}
+@media(max-width:350px){.mem #scr{left:70px!important;right:70px!important;width:auto!important;transform:none!important;justify-content:center}}
