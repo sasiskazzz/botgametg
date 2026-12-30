@@ -1,3 +1,4 @@
+import {velour} from './velour.js';
 // Герои из мягкой ткани, швы и вышивка; все формы строятся в 3D.
 // Один и тот же риг используется на титуле, в сценах, гардеробе и мини-играх.
 import * as T from 'three';
@@ -41,7 +42,7 @@ function lowerGeo(g,weight=1){g.setAttribute('aBlend',new T.Float32BufferAttribu
 function limbs(q,env,palette,parent){const arms=soft(palette.body,env),mitt=soft(palette.inner,env,{bumpScale:.022});for(let i=0;i<4;i++){const c=q.rig.CH[i],g=sweep(c),m=flexMaterial(arms,q,i),o=mesh(g,m,parent);o.name='plush-limb-'+i;if(i<2&&q.plush==='she'){const h=c.H,m2=flexMaterial(mitt,q,i);mesh(lowerGeo(sphere(.111,.118,.111,h.x,h.y+.038,h.z,24,18)),m2,parent)}if(i>1){const h=c.H;mesh(lowerGeo(sphere(.154,.125,.177,h.x,h.y+.017,h.z+.012,28,20)),m,parent)}}}
 // Разметка лица следует той же локальной системе, что мимика и реплики.
 function faceParts(q,env,kind,palette){const H=q.HD,P=q.parts,can=kind==='he',cat=kind==='cat',black=thread('#232025',env),dark=thread('#422830',env),cream=thread('#fff9ec',env),noseM=thread('#302329',env),px=.218,ey=.064,ez=can?.505:.477;
-  if(palette===PATTERN.she){
+  if(q.roundPlush){
     // Fit embroidery to the cheeks, including in profile.
     const z=(x,y)=>pathOnEllipsoid(x,y,.724,.59,.534,-.13,.011);
     const sew=(part,points,r)=>roundLine(points.map(([x,y])=>[x,y,z(x,y)]),r,black,P[part]);
@@ -55,8 +56,15 @@ function faceParts(q,env,kind,palette){const H=q.HD,P=q.parts,can=kind==='he',ca
       sew('hea',[[side*.09,-.10],[x,-.15],[side*.25,-.12]],.021);
       sew('hms',[[0,-.309],[side*.05,-.37],[side*.102,-.37],[side*.147,-.337]],.016);
     }
+    if(q.variant==='sis'||q.variant==='mum'){
+      for(const side of [-1,1]){
+        sew('hbr',[[side*.10,.008],[side*.175,.04],[side*.25,.022]],.013);
+        if(q.variant==='sis')mesh(sphere(.064,.03,.013,side*.305,-.238,z(side*.305,-.238)),thread('#df8880',env),P.h);
+      }
+    }else{
     sew('hbr',[[-.283,.18],[-.18,.098],[-.085,.024]],.029);
     sew('hbr',[[.135,.019],[.19,.018],[.25,.014]],.016);
+    }
     mesh(sphere(.074,.068,.035,0,-.224,z(0,-.224)),black,P.h);
     sew('hms',[[0,-.242],[0,-.28],[0,-.31]],.016);
     sew('hmg',[[-.09,-.36],[0,-.33],[.09,-.36]],.018);
@@ -114,7 +122,7 @@ function stuffedRabbit(q,env,palette){
     const y=p.getY(j),w=1-.21*y+.14*y*y;
     p.setXYZ(j,.383*w*p.getX(j),.548+.37*y,.025+.31*w*p.getZ(j)-.006*Math.exp(-900*p.getX(j)**2));
   }
-  torso.computeVertexNormals();mesh(torso,body,P.fb);
+  torso.computeVertexNormals();P.torso=mesh(torso,body,P.fb);
   stuffedLimbs(q,env,palette,P.fb);
   P.ft=group(q.root);P.ft.position.set(0,.52,-.26);
   mesh(sphere(.145,.145,.145),body,P.ft);
@@ -134,11 +142,12 @@ function stuffedRabbit(q,env,palette){
       const x=a.getX(j),y=a.getY(j),z=a.getZ(j),w=1+.28*y;
       const d=Math.hypot(x/.57,(y+.065)/.80);
       const inset=z>0?clamp((1-d)*6,0,1):0;
-      const bend=s>0?.205:.145;
+      const bend=q.variant==='sis'?(s>0?.39:.18):q.variant==='mum'?.23:s>0?.205:.145;
       a.setXYZ(j,.218*x*w+s*bend*(y+1)*.45,.36+.462*y,.15*z-.033*inset*inset*(3-2*inset)+.034*y*y);
       colors.push(...pink.clone().lerp(cream,clamp(inset*2,0,1)).toArray());
     }
     g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+    if(q.variant==='sis')g.scale(.93,.79,1);
     mesh(g,soft('#ffffff',env,{vertexColors:true,bumpScale:.014,sheen:.38}),ear);
   }
 }
@@ -205,22 +214,46 @@ function clothes(q,env){const P=q.parts,R=q.root,can=q.plush==='he',s=can?1.03:.
   const band=new T.TorusGeometry(rad*.99,.058,14,40).rotateX(PI/2).translate(0,waist+.13,0);shell('bn','#e26b87',band);
   const vestShape=()=>{const r=rad+.025;const points=[new T.Vector2(r*.75,waist-.34),new T.Vector2(r*.96,waist-.26),new T.Vector2(r,waist+.11),new T.Vector2(r*.82,waist+.24)];return new T.LatheGeometry(points,40,-2.62,5.24)};
   shell('bv','#e7a26e',vestShape());shell('bt','#b0c9d8',new T.LatheGeometry([new T.Vector2(rad*.72,waist-.36),new T.Vector2(rad+.03,waist-.24),new T.Vector2(rad+.025,waist+.17),new T.Vector2(rad*.76,waist+.29)],42));
-  const suitProfile=[[rad*.76,waist-.42],[rad+.045,waist-.24],[rad+.05,waist+.16],[rad*.83,waist+.32]],suit=shell('bk','#8b8ec6',new T.LatheGeometry(suitProfile.map(v=>new T.Vector2(...v)),42));
+  if(q.roundPlush){
+    P.bk=group(R);P.bk.visible=false;
+    q.prepareSuit=()=>{if(!P.bk.children.length)velour(q,env,P.bk,{soft,thread,mesh,flexMaterial,roundLine,sphere,merged})};
+  }else{
+  const suitProfile=[[rad*.76,waist-.42],[rad+.045,waist-.24],[rad+.05,waist+.16],[rad*.83,waist+.32]],suit=shell('bk','#a65468',new T.LatheGeometry(suitProfile.map(v=>new T.Vector2(...v)),42));
   // Спортивные полоски вшиты в костюм, двигаются вместе с ним.
   const piping=thread('#fff2ed',env);for(const side of[-1,1])for(const offset of[0,.13]){const angle=side*(.78+offset);roundLine(suitProfile.map(([r,y])=>[(r+.007)*Math.sin(angle),y,(r+.007)*Math.cos(angle)]),.012,piping,suit)}
+  }
   shell('bm','#d2a7c7',new T.LatheGeometry([new T.Vector2(rad*.74,waist-.4),new T.Vector2(rad+.02,waist-.26),new T.Vector2(rad+.04,waist+.13),new T.Vector2(rad*.73,waist+.29)],42));
+  if(q.variant==='mum'||q.variant==='sis'){
+    const top=q.variant==='mum'?P.bt:P.bv;
+    top.children[0].geometry.dispose();
+    top.children[0].geometry=new T.LatheGeometry([[.296,.306],[.385,.327],[.41,.4],[.427,.515],[.406,.62],[.35,.725],[.249,.86]].map(([r,y])=>new T.Vector2(r,y)),56);
+    top.position.z=.024;top.scale.z=.85;
+    const piping=thread('#fff0d9',env);
+    mesh(new T.TorusGeometry(.389,.014,10,56).rotateX(PI/2).translate(0,.336,0),piping,top);
+    if(q.variant==='sis')P.hfl.position.set(.03,-.08,.025);
+    else {P.hc2.scale.set(1.58,1.14,1.45);P.hc2.position.y=-.134}
+  }
   P.bs=group(R);const shoes=m('#dba4aa');for(let i=2;i<4;i++){const h=q.rig.CH[i].H;mesh(lowerGeo(sphere(.15,.122,.184,h.x,h.y+.008,h.z+.014,24,16)),flexMaterial(shoes,q,i),P.bs)}P.bs.visible=false;P.bs.userData.tint=shoes;
 }
 // Поддерживает прежние ключи/жесты и безопасен для всех специальных поз сцен.
 export function makePlush(who,env,N=8,variant='stage'){
   const R=group(),H=group(R),kind=who==='he'?'he':who==='cat'?'cat':who==='doll'?'doll':'she',canKind=kind==='he',P={},C=PATTERN[variant]||PATTERN[kind]||PATTERN.she;
   R.rotation.order='YXZ';H.position.set(0,canKind?1.28:1.53,canKind?.04:.08);
-  const q={root:R,HD:H,parts:P,plush:kind,variant,rig:makeRig(canKind||kind==='cat'?'he':'she',C===PATTERN.she?[-1,1].map(s=>flip(s,[[.19,.90,.025,.11],[.31,.78,.06,.12],[.42,.66,.09,.12],[.505,.555,.12,.11]])).concat([-1,1].map(s=>flip(s,[[.19,.47,.04,.16],[.19,.34,.06,.17],[.19,.2,.08,.16],[.19,.1,.085,.14]]))):neutral(kind)),uArm:{value:V(0,0,1)},uRun:{value:new T.Vector2()},uTail:{value:new T.Vector2()},uTone:{value:V(1,1,1)},talk:0,happy:0,blink:2.1,shells(){},addParts(){},look(rx,ry,rz){if(canKind){H.rotation.set(clamp(rx*.58,-.16,.16),clamp(ry*.8,-.5,.5),clamp(rz*.47,-.15,.15))}else H.rotation.set(rx,ry,rz)}};
-  q.rig.solid=canKind?SOLID.he:C===PATTERN.she?SOLID.she:SOLID.def;
-  q.bounds={head:[0,canKind?1.28:1.53,canKind?.04:.08],top:canKind?2.3:2.66,halfWidth:canKind?.54:C===PATTERN.she?.724:.60,tail:canKind?null:[0,.66,-.28]};
-  if(canKind)can(q,env,C);else if(C===PATTERN.she)stuffedRabbit(q,env,C);else bunny(q,env,C,kind);P.b=group(R);faceParts(q,env,kind,C);headgear(q,env);clothes(q,env);
-  q.wear=o=>{o=o||{};q.on=o;const toggle=(k,v,c)=>{const p=P[k];if(!p)return;p.visible=!!v;if(c&&p.userData.tint){p.userData.tint.color.set(c);if(k==='bs')p.traverse(z=>{if(z.isMesh)z.material.color.set(c)})}};const h=o.head?.part;for(const k of['fl','c1','c2','c3','c4'])toggle('h'+k,h===k,o.head?.color);toggle('hbl',o.blind);q.neck=o.neck;toggle('bn',o.neck&&!q.warm,o.neck?.color);const g=o.glasses?.part;toggle('hg1',g==='g1');toggle('hg2',g==='g2');const t=o.top;for(const k of['v','t','k','m'])toggle('b'+k,t?.part===k,t?.color);toggle('bs',o.shoes,o.shoes?.color)};q.wear({});q.face(false,false);
-  if(kind==='doll'){const faceKeys=['heo','hec','hgl','hbr','h','hms','hmo','hea','heb','hmg'];q.face=()=>faceKeys.forEach(k=>P[k].visible=false);q.face()}
+  const roundPlush=C===PATTERN.she||kind==='doll'||variant==='mum'||variant==='sis';
+  const q={roundPlush,root:R,HD:H,parts:P,plush:kind,variant,rig:makeRig(canKind||kind==='cat'?'he':'she',roundPlush?[-1,1].map(s=>flip(s,[[.19,.90,.025,.11],[.31,.78,.06,.12],[.42,.66,.09,.12],[.505,.555,.12,.11]])).concat([-1,1].map(s=>flip(s,[[.19,.47,.04,.16],[.19,.34,.06,.17],[.19,.2,.08,.16],[.19,.1,.085,.14]]))):neutral(kind)),uArm:{value:V(0,0,1)},uRun:{value:new T.Vector2()},uTail:{value:new T.Vector2()},uTone:{value:V(1,1,1)},talk:0,happy:0,blink:2.1,shells(){},addParts(){},look(rx,ry,rz){if(canKind){H.rotation.set(clamp(rx*.58,-.16,.16),clamp(ry*.8,-.5,.5),clamp(rz*.47,-.15,.15))}else H.rotation.set(rx,ry,rz)}};
+  q.rig.solid=canKind?SOLID.he:roundPlush?SOLID.she:SOLID.def;
+  q.bounds={head:[0,canKind?1.28:1.53,canKind?.04:.08],top:canKind?2.3:2.66,halfWidth:canKind?.54:roundPlush?.724:.60,tail:canKind?null:[0,.66,-.28]};
+  if(canKind)can(q,env,C);else if(roundPlush)stuffedRabbit(q,env,C);else bunny(q,env,C,kind);P.b=group(R);faceParts(q,env,kind,C);headgear(q,env);clothes(q,env);
+  q.wear=o=>{o=o||{};q.on=o;const toggle=(k,v,c)=>{const p=P[k];if(!p)return;p.visible=!!v;if(c&&p.userData.tint){p.userData.tint.color.set(c);if(k==='bs')p.traverse(z=>{if(z.isMesh)z.material.color.set(c)})}};const h=o.head?.part;for(const k of['fl','c1','c2','c3','c4'])toggle('h'+k,h===k,o.head?.color);toggle('hbl',o.blind);q.neck=o.neck;toggle('bn',o.neck&&!q.warm,o.neck?.color);const g=o.glasses?.part;toggle('hg1',g==='g1');toggle('hg2',g==='g2');const t=o.top;if(P.torso)P.torso.visible=t?.part!=='k';if(t?.part==='k')q.prepareSuit?.();for(const k of['v','t','k','m'])toggle('b'+k,t?.part===k,t?.color);toggle('bs',o.shoes,o.shoes?.color)};q.wear({});q.face(false,false);
+  if(kind==='doll'){
+    // The shop display uses the exact same garment as the fitting.
+    H.visible=P.fb.visible=P.ft.visible=false;
+    const wood=thread('#9d6546',env),brass=thread('#d8ad67',env);
+    mesh(new T.CylinderGeometry(.132,.15,.19,32).translate(0,.93,0),wood,R);
+    mesh(sphere(.145,.044,.145,0,1.027,0),brass,R);
+    mesh(new T.CylinderGeometry(.032,.032,.42,16).translate(0,-.083,0),brass,R);
+    mesh(new T.CylinderGeometry(.33,.38,.06,40).translate(0,-.298,0),wood,R);
+    const faceKeys=['heo','hec','hgl','hbr','h','hms','hmo','hea','heb','hmg'];q.face=()=>faceKeys.forEach(k=>P[k].visible=false);q.face()}
   // Мягкие детали реагируют на те же импульсы, что физика и анимация бега.
   q.flexDetails=()=>{const {x,y}=q.uTail.value,run=q.uRun.value;if(q.ears)q.ears.forEach((g,i)=>{const s=i?1:-1,d=q.eyeSpacing?.52:1;g.rotation.set(d*clamp(-y*.28+run.x*.11*Math.sin(run.y+i),-.34,.34),0,d*clamp(-x*.24+s*y*.11,-.42,.42))});if(!canKind)P.ft.rotation.set(clamp(-y*.8,-.4,.4),clamp(x*.75,-.7,.7),0)};
   if(variant==='ride'){// seated: hands hold the back/handle and legs hug the bike

@@ -59,7 +59,7 @@ export const ITEMS=[
   {id:'santa',slot:'head',part:'c3',color:'#c8283c',name:'Новогодний колпак',price:0},{id:'santag',slot:'head',part:'c3',color:'#1f7a55',name:'Колпак эльфа',price:0},{id:'flower',slot:'head',part:'fl',name:'Цветок',price:0},{id:'cap',slot:'head',part:'c1',color:'#d8404a',name:'Кепка',price:350},{id:'capb',slot:'head',part:'c1',color:'#2f6fb8',name:'Синяя кепка',price:350},{id:'straw',slot:'head',part:'c2',name:'Шляпка',price:500},
   {id:'sred',slot:'neck',part:'n',color:'#c8283c',name:'Красный шарф',price:0},{id:'sgreen',slot:'neck',part:'n',color:'#1f7a55',name:'Зелёный шарф',price:0},{id:'sblue',slot:'neck',part:'n',color:'#3a5fb0',name:'Синий шарф',price:250},
   {id:'avi',slot:'glasses',part:'g1',name:'Авиаторы',price:250},{id:'love',slot:'glasses',part:'g2',name:'Сердечки',price:400},
+  {id:'suit',slot:'top',part:'k',only:1,name:'Велюровый костюм',price:0},
   {id:'vteal',slot:'top',part:'v',color:'#14b8b0',name:'Жилетка у моря',price:0},{id:'vcoral',slot:'top',part:'v',color:'#ff6d5a',name:'Коралловая',price:0},{id:'vsun',slot:'top',part:'v',color:'#ffc02e',name:'Солнечная',price:300},{id:'twhite',slot:'top',part:'t',color:'#fff6ea',name:'Футболка',price:450},{id:'tnight',slot:'top',part:'t',color:'#4b4fb0',name:'Ночная футболка',price:450},
-  {id:'suit',slot:'top',part:'k',only:1,name:'Костюм с полосками',price:0},
   {id:'kred',slot:'shoes',part:'s',color:'#d8404a',name:'Красные кеды',price:400},{id:'kwhite',slot:'shoes',part:'s',color:'#fff8f0',name:'Белые кеды',price:400}];
 export const WEAR={she:{},he:{}};
