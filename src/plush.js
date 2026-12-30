@@ -261,3 +261,65 @@ export function makePlush(who,env,N=8,variant='stage'){
   }
   return q
 }
+
+// Formal stage outfit. Keep sleeves on the original articulated limb meshes.
+export function blackTie(q,env){
+  const can=q.plush==='he',P=q.parts;
+  if(!P.formal){
+    const coat=P.formal=group(can?q.HD:q.root);
+    if(can)coat.position.y=-1.28;
+    else coat.position.z=.025;
+    const wool=soft('#181a2b',env,{sheen:.22}),satin=soft('#39394e',env,{roughness:.36,sheen:.31}),
+      shirt=soft('#fffaf1',env),silk=soft(can?'#781e39':'#aa1748',env,{roughness:.32}),
+      gold=new T.MeshStandardMaterial({color:'#ffd78e',metalness:.48,roughness:.31,envMap:env});
+    const rows=can?[[.4,.285],[.54,.35],[.595,.49],[.603,.72],[.61,.91],[.607,1.08],[.567,1.12]]:
+      [[.28,.25],[.392,.31],[.438,.48],[.428,.62],[.388,.77],[.313,.899],[.21,.94]];
+    const depth=can?1.03:.86;
+    mesh(new T.LatheGeometry(rows.map(p=>new T.Vector2(...p)),56).scale(1,1,depth),wool,coat);
+    // Curved fronts are cut on the same rings as the jacket.
+    function inset(mat,side,lo,hi,offset){
+      const pts=[],idx=[];
+      rows.forEach(([r,y],i)=>{
+        for(let j=0;j<=16;j++){
+          const a=side*(lo[i]+(hi[i]-lo[i])*j/16);
+          pts.push((r+offset)*Math.sin(a),y,(r+offset)*depth*Math.cos(a));
+          const n=i*17+j;
+          if(i&&j)idx.push(n-18,n-17,n,n-18,n,n-1)
+        }
+      });
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(idx);g.computeVertexNormals();
+      mat.side=T.DoubleSide;mesh(g,mat,coat)
+    }
+    const cut=[0,0,0,.17,.37,.52,.57];
+    for(const d of [-1,1]){
+      inset(shirt,d,[0,0,0,0,0,0,0],cut,.01);
+      inset(satin,d,cut,[0,0,.02,.43,.83,.68,.57],.018);
+    }
+    const y=can?1.005:.787,z=can?.657:.398;
+    const bow=group(coat);bow.position.set(0,y,z);bow.scale.setScalar(can?1.1:.88);
+    for(const d of [-1,1]){
+      const wing=mesh(sphere(.105,.085,.044),silk,bow);wing.position.x=.094*d;wing.rotation.z=d*.34;
+    }
+    mesh(sphere(.053,.06,.05,0,0,.026),silk,bow);
+    for(const [r,h] of rows.slice(1,3))mesh(sphere(.023,.023,.02,0,h,(r+.015)*depth),gold,coat);
+    mesh(sphere(.023,.023,.018,0,y-.123,z-.017),wool,coat);
+    const limbs=[];
+    for(let i=0;i<4;i++){
+      const part=P.fb.getObjectByName('plush-limb-'+i),g=part.geometry.clone(),attr=g.attributes,colors=[];
+      for(let j=0;j<attr.position.count;j++){
+        const v=can?attr.uv.getY(j):1-attr.uv.getY(j);
+        const color=i>1?new T.Color(v>.74?'#12121c':'#242338'):v<.62?wool.color:v<.71?shirt.color:can?part.material.color:new T.Color().fromBufferAttribute(attr.color,j);
+        colors.push(color.r,color.g,color.b)
+      }
+      g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+      const m=flexMaterial(soft('#ffffff',env,{vertexColors:true,sheen:.16}),q,i);
+      limbs.push([part,part.geometry,part.material,g,m])
+    }
+    P.toggleFormal=on=>{
+      coat.visible=on;
+      for(const [part,geo,mat,g,m] of limbs){part.geometry=on?g:geo;part.material=on?m:mat}
+    };
+  }
+  q.wear({});P.toggleFormal(true);
+  return ()=>P.toggleFormal(false)
+}
