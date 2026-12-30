@@ -13,7 +13,7 @@ const VERT=`
  #endif
  #ifdef BODY
   #ifdef RIG
-  P=(rg*vec4(P,1.)).xyz;
+  {vec3 n0=normal;paw(P,n0,aW);}P=(rg*vec4(P,1.)).xyz;
   #endif
   float aw=smoothstep(.27,.5,abs(P.x))*smoothstep(.62,.84,P.y)*uArm.z; float sd=sign(P.x); float an=(sd<0.?uArm.x:uArm.y)*aw; vec2 q=P.xy-vec2(sd*.22,.98); P.xy=vec2(sd*.22,.98)+mat2(cos(an),sin(an),-sin(an),cos(an))*q;
  #endif
@@ -31,7 +31,7 @@ export function furMat(def,U,env){
   const m=new T.MeshStandardMaterial({roughness:.74,envMap:env,envMapIntensity:.42}); m.defines={STANDARD:'',...def};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uTime:time});
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
- attribute vec4 aC;attribute vec3 aF;uniform float uS,uN,uTime,uCap;uniform vec3 uLo,uArm;uniform vec2 uTail,uRun;varying vec3 vC,vB;varying float vG,vH,vL;`).replace('#include <beginnormal_vertex>',def.RIG?RIGM+'\nvec3 objectNormal=mat3(rg)*normal;':'#include <beginnormal_vertex>').replace('#include <begin_vertex>',VERT);if(def.RIG)s.vertexShader=s.vertexShader.replace('attribute vec4 aC;',RIGV+'attribute vec4 aC;');
+ attribute vec4 aC;attribute vec3 aF;uniform float uS,uN,uTime,uCap;uniform vec3 uLo,uArm;uniform vec2 uTail,uRun;varying vec3 vC,vB;varying float vG,vH,vL;`).replace('#include <beginnormal_vertex>',def.RIG?RIGM+'\nvec3 objectNormal=normal;{vec3 p0=position*uS+uLo;paw(p0,objectNormal,aW);}objectNormal=mat3(rg)*objectNormal;':'#include <beginnormal_vertex>').replace('#include <begin_vertex>',VERT);if(def.RIG)s.vertexShader=s.vertexShader.replace('attribute vec4 aC;',RIGV+'attribute vec4 aC;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  uniform vec3 uTint,uTone;varying vec3 vC,vB;varying float vG,vH,vL;
  float h31(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}`).replace('#include <color_fragment>',`
@@ -68,7 +68,7 @@ export function makeSquirrel(d,bin0,env,N,who){
     g.setAttribute('position',new T.BufferAttribute(new Uint16Array(bin,e.p,e.nv*4),4,true)); g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,e.n,e.nv*4),4,true)); g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(bin,e.c,e.nv*4),4,true)); if(fur){g.setAttribute('aF',new T.BufferAttribute(new Int8Array(bin,e.f,e.nv*4),4,true)); g.instanceCount=N; geo.push(g)}
     g.setIndex(new T.BufferAttribute(new Uint16Array(bin,e.i,e.ni),1));
     const def={}; if(fur)def.FUR=k==='ft'?'50.':'56.'; if(k==='fb'||k[0]==='b')def.BODY=1; if(rig&&/^(fb|b|bt|bs|bk|bm)$/.test(k)){def.RIG=1;const pos=new Uint16Array(bin,e.p,e.nv*4);let W;if(k==='fb'){W=weigh(pos,0,e.nv,e.sc,e.lo,rig.CH,new Uint16Array(bin,e.i,e.ni),e.ni);rig.body={pos,n:e.nv,sc:e.sc,lo:e.lo,W}}else W=copyW(pos,e.nv,e.sc,e.lo,rig.body);g.setAttribute('aW',new T.BufferAttribute(W,4,true))} if(k==='fh')def.HEAD=1; if(/^(hc1|hc3|bn|bv|bt|bs)$/.test(k))def.TINT=1; if(k==='ft')def.TAIL=1;
-    const o=new T.Mesh(g,furMat(def,{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm,uTail,uRun,uN,uCap,uB:rig?rig.B:{value:[]},uRig:rig?rig.on:{value:0},uTone,uTint:tints[k]={value:new T.Color('#fff')}},env)); o.frustumCulled=false; if(!fur)o.material.side=T.DoubleSide; parts[k]=o; (k==='fh'||k[0]==='h'?HD:root).add(o)}};addParts(d.parts,bin0);
+    const o=new T.Mesh(g,furMat(def,{uS:{value:e.sc},uLo:{value:V(...e.lo)},uArm,uTail,uRun,uN,uCap,uB:rig?rig.B:{value:[]},uRig:rig?rig.on:{value:0},...(rig?rig.HU:{}),uTone,uTint:tints[k]={value:new T.Color('#fff')}},env)); o.frustumCulled=false; if(!fur)o.material.side=T.DoubleSide; parts[k]=o; (k==='fh'||k[0]==='h'?HD:root).add(o)}};addParts(d.parts,bin0);
   const q={root,HD,uArm,uTail,uRun,uTone,parts,rig,addParts(p,b){addParts(p,b);q.face(false,true);if(q.on)q.wear(q.on)},talk:0,happy:0,blink:rnd(1,3),shells(n){uN.value=n;for(const g of geo)g.instanceCount=n},
     face(closed,open){const a=!!q.angry&&!!parts.hea;parts.hec.visible=closed&&!a;parts.heo.visible=!closed&&!a;parts.hmo.visible=open;parts.hms.visible=!open&&!a;if(parts.hea){parts.hea.visible=a;parts.heb.visible=!a;parts.hmg.visible=a&&!open}},
     wear(o){q.on=o; // o: части и цвета по слотам

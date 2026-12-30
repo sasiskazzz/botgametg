@@ -56,3 +56,6 @@ export const drip=()=>{tone(900,0,.08,.09,'sine',1500);tone(1300,.07,.07,.05,'si
 export const horn=()=>{for(const t of[0,.22])for(const f of[466,587])tone(f,t,.16,.09,'square')};
 
 export const knock=()=>{tone(190,0,.09,.3,'triangle',120);tone(520,0,.05,.12,'square',300);hiss(0,.06,.35,1500,700)};
+// кошки: «мяу» голосом через бегущий фильтр и мурчание
+export const meow=(k=1,v=.13)=>{if(!A||!on)return;const s=A.currentTime,d=.5/k,o=A.createOscillator(),b=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(430*k,s);o.frequency.linearRampToValueAtTime(690*k,s+d*.35);o.frequency.exponentialRampToValueAtTime(370*k,s+d);b.type='bandpass';b.Q.value=3.2;b.frequency.setValueAtTime(700,s);b.frequency.linearRampToValueAtTime(1900*k,s+d*.4);b.frequency.exponentialRampToValueAtTime(620,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.05);g.gain.setValueAtTime(v,s+d*.55);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(b).connect(g).connect(out);o.start(s);o.stop(s+d+.03)};
+export const purr=()=>{for(let i=0;i<14;i++)hiss(i*.055,.045,.05,120,300)};

@@ -1,0 +1,27 @@
+// Треугольный сэндвич из холодильника тайского магазина: две половинки хлеба в прозрачной плёнке с наклейкой. Своя наклейка, без чужих логотипов
+import {T,X} from './core.js';
+const D=.4,S=.86; // толщина упаковки и сторона треугольника
+let geo,mat;
+function tex(){const c=document.createElement('canvas');c.width=1536;c.height=512;const x=c.getContext('2d'),RR=(a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.fill()};
+  // слева (0..512): боковина — белый хлеб с корочкой по двум сторонам, прямой угол внизу слева
+  x.fillStyle='#fff3da';x.fillRect(0,0,512,512);for(let i=0;i<900;i++){x.fillStyle=i%2?'rgba(214,170,110,.20)':'rgba(255,255,255,.55)';x.beginPath();x.ellipse(Math.random()*512,Math.random()*512,2+Math.random()*7,1+Math.random()*4,Math.random()*3,0,7);x.fill()}
+  for(const[w,f]of[[46,'#e9bd7c'],[34,'#c98540'],[16,'#a8642c']]){x.fillStyle=f;x.fillRect(0,0,w,512);x.fillRect(0,512-w,512,w)}
+  // наклейка
+  x.save();x.translate(62,196);RR(0,0,262,248,20,'#ffffff');x.save();x.beginPath();x.rect(0,0,262,248);x.clip();x.fillStyle='#1f8f5a';x.fillRect(0,14,262,18);x.fillStyle='#f28a2a';x.fillRect(0,36,262,12);x.fillStyle='#e0382e';x.fillRect(0,52,262,12);x.restore();x.textAlign='center';x.fillStyle='#1f7a4c';x.font='800 66px Onest,sans-serif';x.fillText('ТОСТ',131,132);x.fillStyle='#3a2420';x.font='600 29px Onest,sans-serif';x.fillText('ветчина и сыр',131,170);RR(66,184,130,50,14,'#e0382e');x.fillStyle='#fff';x.font='800 36px Onest,sans-serif';x.fillText('32 бат',131,221);x.restore();
+  // справа (512..1024): срез — начинка полосами, две половинки спина к спине
+  const L=[['#e2b06c',14],['#fff3da',62],['#ffce3e',20],['#f58f98',26],['#e87482',10],['#f79fa6',18],['#8fcb58',12],['#fff3da',62],['#d9a25c',10]];let y=0;const H=L.reduce((a,b)=>a+b[1],0)*2;for(let h=0;h<2;h++)for(const[f,w]of L){const k=w/H*512;x.fillStyle=f;x.beginPath();x.moveTo(512,y-3);for(let i=0;i<=32;i++)x.lineTo(512+i*16,y+(f==='#fff3da'?0:4*Math.sin(i*1.1+y)));x.lineTo(1024,y+k+4);x.lineTo(512,y+k+4);x.fill();y+=k}
+  for(let i=0;i<520;i++){x.fillStyle='rgba(200,150,90,.13)';x.beginPath();x.arc(512+Math.random()*512,Math.random()*512,1+Math.random()*4,0,7);x.fill()}
+  // блики плёнки
+  x.fillStyle='rgba(255,255,255,.34)';for(const[a,w]of[[590,34],[650,12],[900,46]]){x.beginPath();x.moveTo(a,0);x.lineTo(a+w,0);x.lineTo(a+w-120,512);x.lineTo(a-120,512);x.fill()}x.fillStyle='rgba(255,255,255,.3)';for(const[a,w]of[[330,22],[372,8]]){x.beginPath();x.moveTo(a,0);x.lineTo(a+w,0);x.lineTo(a+w-330,512);x.lineTo(a-330,512);x.fill()}
+  x.drawImage(c,0,0,512,512,1024,0,512,512);x.save();x.translate(1024+62+131,0);x.scale(-1,1);x.drawImage(c,62,190,262,260,-131,190,262,260);x.restore();
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+// скруглённый треугольник: прямой угол слева внизу, длинная сторона смотрит вправо вверх
+function build(){const r=.05,h=S/2,P=[],arc=(cx,cy,a,b)=>{for(let i=0;i<=5;i++){const q=a+(b-a)*i/5;P.push([cx+Math.cos(q)*r,cy+Math.sin(q)*r])}},pi=Math.PI,o=-S*.13;arc(-h+r,-h+r,pi,1.5*pi);arc(h-r*2.4,-h+r,1.5*pi,2.25*pi);arc(-h+r,h-r*2.4,.25*pi,pi);const p=[],n=[],u=[],ix=[],n0=P.length,b=.035,add=(x,y,z,a,q,c,U,V)=>{p.push(x-o,y-o,z);n.push(a,q,c);u.push(U*2/3,V);return p.length/3-1};
+  for(const s of[1,-1]){const c=add(-h*.35,-h*.35,s*D/2,0,0,s,.5*(.5-.35/2)+(s<0?1:0),.5-.35/2),k=[];for(const[x,y]of P){const m=1-b*1.4;k.push(add(-h*.35+(x+h*.35)*m,-h*.35+(y+h*.35)*m,s*D/2,0,0,s,.5*(x/S+.5)+(s<0?1:0),y/S+.5))}for(let i=0;i<n0;i++){const j=(i+1)%n0;s>0?ix.push(c,k[i],k[j]):ix.push(c,k[j],k[i])}}
+  for(let i=0;i<n0;i++){const j=(i+1)%n0,[x0,y0]=P[i],[x1,y1]=P[j],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,nx=dy/l,ny=-dx/l,cut=nx>.5&&ny>.5&&l>.3,U=(q)=>cut?.5+.5*q:.012,q=[[0,D/2],[1,D/2],[1,-D/2],[0,-D/2]].map(([e,z])=>{const X1=e?x1:x0,Y1=e?y1:y0;return add(X1,Y1,z*(1-.0),nx,ny,0,cut?U(e):.02,cut?z/D+.5:.3)});ix.push(q[0],q[2],q[1],q[0],q[3],q[2])
+    // фаска между боковиной и краем
+    for(const s of[1,-1]){const m=1-b*1.4,a=[[x0,y0,D/2*s],[x1,y1,D/2*s],[-h*.35+(x1+h*.35)*m,-h*.35+(y1+h*.35)*m,D/2*s],[-h*.35+(x0+h*.35)*m,-h*.35+(y0+h*.35)*m,D/2*s]].map(v=>add(v[0],v[1],v[2],nx*.7,ny*.7,s*.7,cut?.25:.02,.5));s>0?ix.push(a[0],a[1],a[2],a[0],a[2],a[3]):ix.push(a[0],a[2],a[1],a[0],a[3],a[2])}}
+  // запаянные края плёнки с зубчиками по двум прямым сторонам
+  const fin=(ax,ay,bx,by,ox,oy)=>{const N=18;for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,P2=t=>[ax+(bx-ax)*t,ay+(by-ay)*t],[a0,b0]=P2(t0),[a1,b1]=P2(t1),[am,bm]=P2((t0+t1)/2),k=.075;const q=[add(a0,b0,0,0,0,1,.36,.95),add(a1,b1,0,0,0,1,.36,.95),add(a1+ox*k*.7,b1+oy*k*.7,0,0,0,1,.4,.97),add(am+ox*k,bm+oy*k,0,0,0,1,.4,.97),add(a0+ox*k*.7,b0+oy*k*.7,0,0,0,1,.4,.97)];ix.push(q[0],q[1],q[2],q[0],q[2],q[3],q[0],q[3],q[4])}};fin(-h,h-.12,-h,-h+.02,-1,0);fin(-h+.02,-h,h-.12,-h,0,-1);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);return g}
+export function toast(){if(!geo){geo=build();mat=new T.MeshPhysicalMaterial({map:tex(),roughness:.42,clearcoat:1,clearcoatRoughness:.12,envMap:X.env||null,envMapIntensity:.55,side:T.DoubleSide});geo.userData.keep=mat.userData.keep=1}const m=new T.Mesh(geo,mat);m.frustumCulled=false;return m}

@@ -1,5 +1,5 @@
 // «Тот самый концерт»: стадион ночью, море огоньков, палочка-жёлудь в такт и волна по трибунам. На сцене только свет
-import {T,X,$,scene,V,time,burst,cl,mix,sm,rnd,confetti,GOLD,WHITE,PINK,TEAL} from './core.js'; import * as snd from './sound.js'; import {drive,grip,CHIN,UP} from './poses.js';
+import {T,X,$,scene,V,time,burst,cl,mix,sm,rnd,confetti,GOLD,WHITE,PINK,TEAL} from './core.js'; import * as snd from './sound.js'; import {drive,grip,hold,reach,CHIN,UP} from './poses.js';
 const UVV='uniform float a;uniform vec2 sh;vec4 at(vec2 q){return vec4((q.x-.5-sh.x)*1.5/a,(q.y-.5-sh.y)*2.,.999,1.);}';
 // без transparent: иначе огни рисуются поверх героев
 // живые огоньки и лучи поверх картинки: координаты в долях картинки, поэтому лежат точно на трибунах. Держатся за фон и исчезают вместе с ним
@@ -22,7 +22,7 @@ export async function bts(c){await c.load('stadium');const {she,he}=X,{ui}=c,A=a
     if(play){clk+=dt;const n=Math.floor(clk/BT);while(beat<n){beat++;const q=CH[(beat>>2)%4],i=(beat*2)%32;if(beat%2===0){snd.thud();snd.bass(q[0],0)}else snd.bell(0,.05);for(let j=0;j<3;j++)snd.key(q[j]+(st==='chorus'?12:0),snd.now()+j*.012,.5,.045);const l=LEAD[i],m=LEAD[i+1];if(l!==null)snd.key(l,0,.7,st==='chorus'?.15:.09);if(m!==null)snd.key(m,snd.now()+BT/2,.5,st==='chorus'?.12:.07);if(K)K.U.bp.value=beat%2?.5:1;onBeat&&onBeat(beat)}}
     hit=Math.max(0,hit-dt*2.2);bad=Math.max(0,bad-dt);sv+=(-(sw)*60-sv*7)*dt;sw+=sv*dt;X.L[2].color.setHSL((.82+.18*Math.sin(t*1.1)+1)%1,.8,.65);
     for(const m of TR){m.visible=tear>0;if(tear>0){const k=(t*.55+m.p*2.7)%1;m.position.set(m.s*(.235+.03*k),-.03-.26*k,.52-.05*k*k);m.scale.set(1,1.35,1).multiplyScalar(sm(0,.2,k)*(1-sm(.8,1,k))*tear)}}};
-  const stick=(q,i,o,z)=>{grip(q,i,o,.02);o.quaternion.copy(q.root.quaternion);o.rotateZ(z);o.halo.scale.setScalar(.8+.5*hit+.25*(K?K.U.bp.value:0))};
+  const stick=(q,i,o,z)=>{o.quaternion.copy(q.root.quaternion);o.rotateZ(z);hold(q,i,o,{at:[0,-.03,0],r:.04});o.halo.scale.setScalar(.8+.5*hit+.25*(K?K.U.bp.value:0))};
   const pose=(dt,t)=>{tick(dt,t);const s=play?Math.sin(clk/BT*Math.PI):Math.sin(t*2.2),e=play?1:.35,j=st==='chorus'?.11*Math.abs(Math.sin(clk/BT*Math.PI)):0;
     if(st==='hug'){const q=.02*Math.sin(t*1.8);drive(she,{x:.1,y:.0,rz:-.05+q,ry:.5,ly:-.25,lz:-.13,lx:.04,w1:[.62,.94,.16],w0:[.26,.86,.26]},dt,4);drive(he,{x:-.12,rz:.05+q,ry:-.5,ly:.25,lz:.13,lx:.04,w0:[-.58,.9,.18],w1:[-.18,.86,.28]},dt,4);A.visible=B.visible=false;return}
     A.visible=B.visible=true;const a=.5*s*e+sw*.8,b=bad>0?.1:.45*s*e+sw*.6;

@@ -1,6 +1,6 @@
 // Общая 3D-сцена: загрузка, камеры, герои, частицы, цикл
 import * as T from 'three'; import {cl,mix,sm,V,time,rnd,makeSquirrel,backdrop,frontdrop,Balls,makeSnow} from './world.js'; import * as snd from './sound.js';
-export const VER='10', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const VER='11', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const X={mode:'load',shift:0,pan:0,W:0,H:0,game:null,cast:[],cover:false,frames:0,shake:0};
 export const WHITE=[1,1,1],GOLD=[1,.8,.28],PINK=[1,.36,.42],TEAL=[.45,.9,.7];
 const TIER=[[2.5,16,8],[2,13,7],[1.7,10,6],[1.4,8,5],[1.15,6,4],[1,4,3]]; let tier=0,bad=0,q0=null,lockQ=false,ren,ready=false,last=0,ft=0,fn=0; const stage=$('stage');
@@ -75,7 +75,7 @@ function frame(dt){const t=time.value,{she,he}=X,m=X.mode;if(X.to!=null&&X.shift
   if(m!=='road'){const dr=m==='dress',sway=dr?.25*Math.sin(t*.7)+(X.turn||0):0;for(const q of all){const s=q===he||q.flip?-1:1,k=q.happy>0?2:.5,br=q.sleep?.02*Math.sin(t*1.5):.012*Math.sin(t*2.4+s);q.root.position.set(q.bx,q.by+hop(q),q.bz);q.root.rotation.set(0,q.ry+sway+q.spin,0);q.root.scale.set(q.bs,q.bs*(1+br),q.bs);q.uTail.value.set(0,0);q.up=mix(q.up||0,q.cheer>0?1:0,Math.min(1,dt*9));
       if(q!==he&&!q.calm)q.uArm.value.set(-.25-.75*q.up+.2*Math.sin(t*(5+7*q.up))*k,.25+.75*q.up-.2*Math.sin(t*(5+7*q.up))*k,1);else q.uArm.value.set(0,0,0);
       q.look(q.sleep?.16:q.talk?.05*Math.sin(t*6):.02*Math.sin(t*1.8+s),(q.talk?.08*Math.sin(t*1.7):0)+(q!==he?.12:0)+(q.turn||0),.05*Math.sin(t*(q.happy>0?9:1.5)+s)+(q.sleep?s*.12:0))}}
-  if(X.game&&X.game.frame)X.game.frame(dt,t);if(X.pose)X.pose(dt,t);if(m!=='road')for(const q of all){const w=Math.max(q.rig.L[0].tw,q.rig.L[1].tw,q.rig.L[0].w,q.rig.L[1].w);if(w>.01)q.uArm.value.z*=1-w}if(m!=='road')for(const q of all)q.rig.solve(dt);
+  if(X.game&&X.game.frame)X.game.frame(dt,t);if(X.pose)X.pose(dt,t);if(m!=='road')for(const q of all){const w=Math.max(q.rig.L[0].tw,q.rig.L[1].tw,q.rig.L[0].w,q.rig.L[1].w);if(w>.01)q.uArm.value.z*=1-w}if(m!=='road')for(const q of all)q.rig.solve(dt);if(X.fit)X.fit();
   if(m!=='road'){[she,he].forEach((q,i)=>{const p=q.root.position,h=Math.max(0,p.y-q.by);X.sh[i].visible=q.root.visible&&!X.o.nosh;X.sh[i].position.set(p.x,q.by+.03,p.z+.1);const k=q.bs*(1-Math.min(.5,h*.35));X.sh[i].scale.set(1.75*k,.8*k,1)});for(const q of all)mood(q,dt,t);if(X.after)X.after(dt,t)}
   drawFx(dt);
   for(const b of X.bg){const u=b.material.uniforms;u.a.value=X.W/X.H;u.sh.value.set(X.pan,X.shift+(X.lift||0))}if(X.set&&X.set.f){const u=X.set.f.material.uniforms;u.a.value=X.W/X.H;u.sh.value.set(X.pan,X.shift+(X.lift||0))} if(!X.dry){if(X.alt)ren.render(X.alt.scene,X.alt.cam);else ren.render(scene,cam)}}
