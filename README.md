@@ -6,6 +6,7 @@
 - `src/story.js` — сценарии: кто что говорит и что происходит на каждой остановке.
 - Игры: `photo.js` фотосессия, `drinks.js` кофейня, `bag.js` и `lv_case.js` чемодан, `globe.js` перелёт, `lv_plane.js` самолёт, `money.js` баты, `lv_phone.js` телефон, `lv_shop.js` магазин, `lv_sea.js` Калининград, `lv_wheel.js` колесо удачи, `lv_bday.js` дни рождения и падл, `lv_range.js` стрельбище, `sky.js` тревога, `ride.js` и `street.js` байк, `piano.js` концерт, `office.js` и `lv_nails.js` кабинет, `lv_bbq.js` и `lv_tub.js` дача, `lv_series.js` сериал.
 - Предмет в лапе: `hold(герой, лапа, предмет, {at,r})` кладёт вещь в ладонь, `reach(...)` тянет лапу к стоящей вещи (вызывать после `drive`). Треугольный тост: `toast.js`.
+- Кофейня собрана из 3D-мебели: `cafe.js`. Военная форма и шарф: `uniform` и `scarf` в `plush.js`. `X.fitW` отодвигает камеру на узком экране (сборка мебели).
 - Стили: `style.css` общий, `css/story.css` сюжетные уровни, `css/mech.css` игры.
 - `rig.js` и `poses.js` — руки и ноги, которые гнутся, и позы. `main.js` — экраны и карта, `core.js` и `world.js` — 3D, `sound.js` — звук, `store.js` — сохранение.
 - Голоса: русская озвучка всех реплик, `assets/v`. `tools/lines.mjs` находит реплики в коде, `tools/voice.py` озвучивает новые (модель Supertonic 3, MIT/OpenRAIL-M; ударения silero-stress; тембр Praat; проверка распознаванием). После правки текста запустить `voice.py`, иначе новая реплика будет без голоса. Сирена и диктор: `tools/clips.py`.

@@ -206,12 +206,49 @@ function headgear(q,env){const P=q.parts,H=q.HD,can=q.plush==='he',top=can?.94:.
     accessory.scale.x=.84;
   }
 }
+// Шарф: вязаное кольцо под подбородком, узел сбоку и два хвоста с полосками и бахромой.
+let KNIT;function knit(){if(KNIT)return KNIT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#bdbdbd';x.fillRect(0,0,64,64);x.lineCap='round';for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(const s of[-1,1]){x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.moveTo(a*16+8,b*16+13);x.lineTo(a*16+8+s*5,b*16+3);x.stroke()}KNIT=new T.CanvasTexture(c);KNIT.wrapS=KNIT.wrapT=T.RepeatWrapping;KNIT.colorSpace=T.SRGBColorSpace;KNIT.userData.keep=1;return KNIT}
+const uvs=(g,a,b)=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*a,u.getY(i)*b);return g};
+function scarf(q,env){const P=q.parts,can=q.plush==='he',g=P.bn=group(q.root),m=soft('#c8283c',env,{map:knit(),bumpMap:knit(),bumpScale:.5}),cream=soft('#fff3e0',env),R=can?.572:.345,y=can?.885:.80,t=can?.074:.082,kz=can?1:.93,cz=can?.04:.035;
+  const ring=(dy,r,tt,rz)=>mesh(uvs(new T.TorusGeometry(r,tt,16,60),26,4).rotateX(PI/2).scale(1,1.12,kz).rotateZ(rz).translate(0,y+dy,cz),m,g);ring(0,R,t,.03);ring(-.045,R*1.015,t*.82,-.05);
+  const kx=can?.25:.13,fz=x=>can?cz+Math.sqrt(Math.max(.01,(R+.02)**2-x*x)):cz+R*kz*Math.sqrt(1-(x/R)**2)+.02,bz=(x,Y)=>can?fz(x)+.0:.035+.345*Math.sqrt(Math.max(.05,1-((Y-.548)/.42)**2-(x/.43)**2));
+  mesh(uvs(sphere(.098,.105,.085,kx,y-.015,fz(kx)+.035,24,18),5,5),m,g);
+  for(const[dx,len,r]of[[-.045,can?.47:.35,-.1],[.06,can?.38:.27,.13]]){const N=14,W=can?.15:.115,p=[],u=[],ix=[],tail=(k,e)=>{const Y=y-.06-len*k,X=kx+dx+r*len*k+e*W*.5;return[X,Y,Math.max(bz(kx+dx+r*len*k,Y),bz(kx,y-.12)*.92)+.05]};
+    // хвост — мягкая лента с толщиной
+    for(let a=0;a<=N;a++){const k=a/N,[x0,Y,z]=tail(k,0),w=W*(.72+.28*Math.min(1,k*3))*.5;for(let b=0;b<12;b++){const q1=b/12*TAU,c=Math.cos(q1),s2=Math.sin(q1);p.push(x0+w*Math.sign(c)*Math.pow(Math.abs(c),.6),Y,z+.034*Math.sign(s2)*Math.pow(Math.abs(s2),.7));u.push(b/12*8,k*7);if(a<N){const A=a*12+b,B=a*12+(b+1)%12;ix.push(A,A+12,B,B,A+12,B+12)}}}
+    const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(p,3));o.setAttribute('uv',new T.Float32BufferAttribute(u,2));o.setIndex(ix);o.computeVertexNormals();const mm=mesh(o,m,g);mm.name='scarf-tail';
+    for(const k of[.72,.86]){const[x0,Y,z]=tail(k,0);mesh(new T.CapsuleGeometry(.041,W*.93,4,12).rotateZ(PI/2).scale(1,.62,1).translate(x0,Y,z),cream,g)}
+    for(let b=0;b<6;b++){const[x0,Y,z]=tail(1,(b/5-.5)*1.7);mesh(new T.CapsuleGeometry(.0135,.055,3,8).translate(x0,Y-.03,z),b%2?cream:m,g)}}
+  g.userData.tint=m;g.visible=false}
+// Военная форма для «Ночной тревоги»: китель с рукавами, брюки, ремень, сапоги, погоны; у него каска, у неё генеральская фуражка.
+let CAMO;function camo(){if(CAMO)return CAMO;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#75804a';x.fillRect(0,0,512,512);let z=77;const rn=()=>{z=(Math.imul(z,1664525)+1013904223)|0;return(z>>>0)/4294967296};for(const[f,n,r]of[['#8f9a5e',13,60],['#4f5d33',15,56],['#6d5236',10,46],['#39452a',9,34]])for(let i=0;i<n;i++){const X=rn()*512,Y=rn()*512,L=Array.from({length:9},(_,k)=>[k/9*TAU,r*(.55+rn()*.8)]);for(const ox of[-512,0,512])for(const oy of[-512,0,512]){x.fillStyle=f;x.beginPath();const pt=k=>{const[a,d]=L[k%9];return[X+ox+Math.cos(a)*d*1.35,Y+oy+Math.sin(a)*d*.75]};let[a,b]=pt(0),[e,h]=pt(8);x.moveTo((a+e)/2,(b+h)/2);for(let k=0;k<9;k++){const[u,v]=pt(k),[u2,v2]=pt(k+1);x.quadraticCurveTo(u,v,(u+u2)/2,(v+v2)/2)}x.fill()}}CAMO=new T.CanvasTexture(c);CAMO.colorSpace=T.SRGBColorSpace;CAMO.wrapS=CAMO.wrapT=T.RepeatWrapping;CAMO.anisotropy=4;CAMO.userData.keep=1;return CAMO}
+// кусок готовой сетки чуть большего размера: рукав из лапы, китель из туловища
+function shellOf(g0,off,keepIt,ua=1,ub=1){const g=g0.clone(),p=g.attributes.position,n=g.attributes.normal,ix=[],o=g0.index.array;for(let i=0;i<o.length;i+=3)if(keepIt(o[i],g0)&&keepIt(o[i+1],g0)&&keepIt(o[i+2],g0))ix.push(o[i],o[i+1],o[i+2]);for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*off,p.getY(i)+n.getY(i)*off,p.getZ(i)+n.getZ(i)*off);g.setIndex(ix);g.deleteAttribute('color');return uvs(g,ua,ub)}
+const star=(r,d=.02)=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*PI/5+PI/2,k=i%2?r*.45:r;s[i?'lineTo':'moveTo'](Math.cos(a)*k,Math.sin(a)*k)}return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2})};
+function uniform(q,env){const P=q.parts,R=q.root,H=q.HD,can=q.plush==='he',g=P.bm,h=P.hmil,cm=soft('#ffffff',env,{map:camo(),bumpScale:.03}),dark=soft('#4a5530',env),brown=soft('#6a4128',env,{roughness:.6}),black=soft('#2b2a30',env,{roughness:.5,sheen:.2}),gold=new T.MeshStandardMaterial({color:'#f0be4a',roughness:.28,metalness:.55,envMap:env,envMapIntensity:1.2}),red=soft('#a32434',env),kh=soft('#69743f',env);gold.userData.keep=1;
+  const L=[0,1,2,3].map(i=>P.fb.children.find(o=>o.name==='plush-limb-'+i)),rab=!can&&!!q.eyeSpacing,par=(i,G)=>{const v=G.attributes.uv.getY(i);return rab?1-v:v};
+  for(let i=0;i<4;i++){const G=L[i].geometry,arm=i<2,cut=arm?.6:.72,F=(geo,m)=>mesh(geo,flexMaterial(m,q,i),g);F(shellOf(G,.017,(k,o)=>par(k,o)<cut,arm?2:2.4,2),arm?cm:rab?cm:dark);F(shellOf(G,.03,(k,o)=>par(k,o)>cut-.09&&par(k,o)<cut+.015),dark);
+    if(!arm){const c=q.rig.CH[i].H;F(shellOf(G,.024,(k,o)=>par(k,o)>=cut-.05),black);F(lowerGeo(sphere(can?.176:.172,can?.142:.12,can?.21:.205,c.x,c.y+(can?.014:-.0),c.z+.022,28,20)),black);F(lowerGeo(sphere(can?.182:.178,.034,can?.216:.211,c.x,c.y-(can?.105:.092),c.z+.022,28,10)),brown)}}
+  // китель
+  let front,belt,by,top;if(can){const r=.592,prof=[[.555,.315],[r,.37],[r+.004,.62],[r,.88],[r-.004,.955],[r-.03,.975]];mesh(uvs(new T.LatheGeometry(prof.map(v=>new T.Vector2(...v)),64),5,1.3).translate(0,0,.04),cm,g);by=.47;belt=new T.TorusGeometry(r+.002,.036,12,64).rotateX(PI/2).scale(1,1.25,1).translate(0,by,.04);front=(x,y)=>.04+Math.sqrt(r*r-x*x);top=.955;mesh(new T.TorusGeometry(r-.012,.036,12,64).rotateX(PI/2).scale(1,1.2,1).translate(0,.965,.04),dark,g)}
+  else{const T0=P.fb.children[0].geometry,yy=(i,G)=>(G.attributes.position.getY(i)-.548)/.37;mesh(shellOf(T0,.02,(k,o)=>yy(k,o)>-.36&&yy(k,o)<.93,4,3),cm,g);mesh(shellOf(T0,.016,(k,o)=>yy(k,o)<=-.28,4,3),cm,g);by=.44;belt=shellOf(T0,.042,(k,o)=>yy(k,o)>-.42&&yy(k,o)<-.17);front=(x,y)=>{const Y=(y-.548)/.37,w=1-.21*Y+.14*Y*Y;return .025+.31*w*Math.sqrt(Math.max(.02,1-Y*Y-(x/(.383*w))**2))+.02};top=.83;mesh(new T.TorusGeometry(.262,.042,12,44).rotateX(PI/2).scale(1.05,1.15,.93).translate(0,.828,.03),dark,g)}
+  mesh(belt,brown,g);const plate=(w,hh,d,x,y,m,ry=0,o=.012)=>mesh(new T.CapsuleGeometry(hh/2,Math.max(.001,w-hh),4,12).rotateZ(PI/2).scale(1,1,d/hh).rotateY(ry).translate(x,y,front(x,y)+o),m,g);
+  const bz=front(0,by)+(can?.034:.045);{const b=new T.Shape(),a=can?.085:.068,k=can?.062:.05;b.moveTo(-a,-k);b.lineTo(a,-k);b.lineTo(a,k);b.lineTo(-a,k);b.closePath();mesh(new T.ExtrudeGeometry(b,{depth:.016,bevelEnabled:true,bevelSize:.012,bevelThickness:.01,bevelSegments:3}).translate(0,by,bz-.004),gold,g);mesh(star(can?.042:.034,.008).translate(0,by,bz+.022),red,g)}
+  // планка с пуговицами, карманы, погоны и орден
+  const ys=can?[.61,.73,.85]:[.555,.65,.745];for(const y of ys)mesh(sphere(.024,.024,.014,0,y,front(0,y)+.012,14,10),gold,g);
+  const px=can?.27:.17,py=can?.72:.655,ry=can?.47:.42;for(const s of[-1,1]){plate(can?.2:.135,can?.17:.115,.026,s*px,py-.03,kh,s*ry,.006);plate(can?.21:.143,can?.06:.045,.03,s*px,py+(can?.045:.03),dark,s*ry,.014);mesh(sphere(.015,.015,.01,s*px,py+(can?.03:.018),front(s*px,py)+.034,10,8),gold,g)}
+  const E=can?[.53,1.085,.07]:[.235,.888,.03];for(const s of[-1,1]){const e=group(g);e.position.set(s*E[0],E[1],E[2]);e.rotation.z=-s*(can?.72:.62);mesh(new T.BoxGeometry(can?.2:.17,.026,can?.2:.125),can?dark:red,e);mesh(new T.BoxGeometry(can?.21:.18,.014,can?.21:.137).translate(0,-.012,0),gold,e);if(!can)for(const x of[-.045,.025])mesh(star(.032,.008).rotateX(-PI/2).translate(x,.014,0),gold,e);else mesh(new T.BoxGeometry(.03,.012,.2).translate(.02,.016,0),gold,e)}
+  if(!can){mesh(new T.BoxGeometry(.05,.05,.012).translate(.17,.735,front(.17,.7)+.0),red,g);mesh(star(.042,.012).rotateY(.42).translate(.18,.69,front(.18,.69)+.022),gold,g)}
+  // головные уборы
+  if(can){const hy=.80;const cap=new T.SphereGeometry(1,48,24,0,TAU,0,PI/2).scale(.625,.40,.625);mesh(uvs(cap.translate(0,hy,0),4,1.6),cm,h);mesh(new T.TorusGeometry(.622,.042,14,60).rotateX(PI/2).translate(0,hy,0),dark,h);mesh(new T.TorusGeometry(.607,.022,10,60).rotateX(PI/2).translate(0,hy+.075,0),brown,h);mesh(star(.095,.02).rotateX(-.42).translate(0,hy+.155,.572),gold,h);}
+  else{const e=group(h);e.position.set(0,.445,.13);e.rotation.x=.16;mesh(uvs(new T.LatheGeometry([[.226,.0],[.236,.085],[.30,.13],[.318,.168],[.29,.196],[.17,.232],[.0,.235]].map(v=>new T.Vector2(...v)),48),4,1.3),cm,e);mesh(new T.CylinderGeometry(.238,.236,.086,48,1,true).translate(0,.043,0),red,e);mesh(new T.TorusGeometry(.238,.011,8,48).rotateX(PI/2).translate(0,.09,0),gold,e);const v=new T.SphereGeometry(1,32,12,0,PI,0,PI/2).scale(.236,.034,.19);mesh(v.rotateX(.2).translate(0,.006,.135),black,e);roundLine([[-.2,.028,.15],[-.1,.02,.225],[0,.017,.245],[.1,.02,.225],[.2,.028,.15]],.011,gold,e);mesh(star(.058,.014).rotateX(-.35).translate(0,.12,.262),gold,e)}
+}
 function clothes(q,env){const P=q.parts,R=q.root,can=q.plush==='he',s=can?1.03:.7,m=(color)=>soft(color,env);const shell=(k,color,geo)=>{const g=P[k]=group(R),mat=m(color);mesh(geo,mat,g);g.userData.tint=mat;g.visible=false;return g};
   // Съёмные аксессуары — собственные формы, под пропорции именно этих героев.
   // В одежде канистра остаётся узнаваемой: поясной жилет и ворот ниже лица.
   const rad=can?.535:.379;
   const waist=can?.64:.81;
-  const band=new T.TorusGeometry(rad*.99,.058,14,40).rotateX(PI/2).translate(0,waist+.13,0);shell('bn','#e26b87',band);
+  scarf(q,env);
   const vestShape=()=>{const r=rad+.025;const points=[new T.Vector2(r*.75,waist-.34),new T.Vector2(r*.96,waist-.26),new T.Vector2(r,waist+.11),new T.Vector2(r*.82,waist+.24)];return new T.LatheGeometry(points,40,-2.62,5.24)};
   shell('bv','#e7a26e',vestShape());shell('bt','#b0c9d8',new T.LatheGeometry([new T.Vector2(rad*.72,waist-.36),new T.Vector2(rad+.03,waist-.24),new T.Vector2(rad+.025,waist+.17),new T.Vector2(rad*.76,waist+.29)],42));
   if(q.roundPlush){
@@ -222,7 +259,8 @@ function clothes(q,env){const P=q.parts,R=q.root,can=q.plush==='he',s=can?1.03:.
   // Спортивные полоски вшиты в костюм, двигаются вместе с ним.
   const piping=thread('#fff2ed',env);for(const side of[-1,1])for(const offset of[0,.13]){const angle=side*(.78+offset);roundLine(suitProfile.map(([r,y])=>[(r+.007)*Math.sin(angle),y,(r+.007)*Math.cos(angle)]),.012,piping,suit)}
   }
-  shell('bm','#d2a7c7',new T.LatheGeometry([new T.Vector2(rad*.74,waist-.4),new T.Vector2(rad+.02,waist-.26),new T.Vector2(rad+.04,waist+.13),new T.Vector2(rad*.73,waist+.29)],42));
+  // форму шьём только когда она понадобилась
+  P.bm=group(R);P.hmil=group(q.HD);P.bm.visible=P.hmil.visible=false;q.prepareForm=()=>{if(!P.bm.children.length)uniform(q,env)};
   if(q.variant==='mum'||q.variant==='sis'){
     const top=q.variant==='mum'?P.bt:P.bv;
     top.children[0].geometry.dispose();
@@ -244,7 +282,7 @@ export function makePlush(who,env,N=8,variant='stage'){
   q.rig.solid=canKind?SOLID.he:roundPlush?SOLID.she:SOLID.def;
   q.bounds={head:[0,canKind?1.28:1.53,canKind?.04:.08],top:canKind?2.3:2.66,halfWidth:canKind?.54:roundPlush?.724:.60,tail:canKind?null:[0,.66,-.28]};
   if(canKind)can(q,env,C);else if(roundPlush)stuffedRabbit(q,env,C);else bunny(q,env,C,kind);P.b=group(R);faceParts(q,env,kind,C);headgear(q,env);clothes(q,env);
-  q.wear=o=>{o=o||{};q.on=o;const toggle=(k,v,c)=>{const p=P[k];if(!p)return;p.visible=!!v;if(c&&p.userData.tint){p.userData.tint.color.set(c);if(k==='bs')p.traverse(z=>{if(z.isMesh)z.material.color.set(c)})}};const h=o.head?.part;for(const k of['fl','c1','c2','c3','c4'])toggle('h'+k,h===k,o.head?.color);toggle('hbl',o.blind);q.neck=o.neck;toggle('bn',o.neck&&!q.warm,o.neck?.color);const g=o.glasses?.part;toggle('hg1',g==='g1');toggle('hg2',g==='g2');const t=o.top;if(P.torso)P.torso.visible=t?.part!=='k';if(t?.part==='k')q.prepareSuit?.();for(const k of['v','t','k','m'])toggle('b'+k,t?.part===k,t?.color);toggle('bs',o.shoes,o.shoes?.color)};q.wear({});q.face(false,false);
+  q.wear=o=>{o=o||{};q.on=o;const toggle=(k,v,c)=>{const p=P[k];if(!p)return;p.visible=!!v;if(c&&p.userData.tint){p.userData.tint.color.set(c);if(k==='bs')p.traverse(z=>{if(z.isMesh)z.material.color.set(c)})}};const h=o.head?.part;for(const k of['fl','c1','c2','c3','c4','mil'])toggle('h'+k,h===k,o.head?.color);toggle('hbl',o.blind);q.neck=o.neck;toggle('bn',o.neck&&!q.warm,o.neck?.color);const g=o.glasses?.part;toggle('hg1',g==='g1');toggle('hg2',g==='g2');const t=o.top;if(P.torso)P.torso.visible=t?.part!=='k';if(t?.part==='k')q.prepareSuit?.();if(t?.part==='m'||h==='mil')q.prepareForm?.();for(const k of['v','t','k','m'])toggle('b'+k,t?.part===k,t?.color);toggle('bs',o.shoes,o.shoes?.color)};q.wear({});q.face(false,false);
   if(kind==='doll'){
     // The shop display uses the exact same garment as the fitting.
     H.visible=P.fb.visible=P.ft.visible=false;
