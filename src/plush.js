@@ -1,0 +1,230 @@
+// Герои из мягкой ткани, швы и вышивка; все формы строятся в 3D.
+// Один и тот же риг используется на титуле, в сценах, гардеробе и мини-играх.
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {makeRig,SOLID} from './rig.js';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const PI=Math.PI,TAU=PI*2;
+let GRAIN,FABRIC;
+// Велюр: короткие волокна, не цифровой «песок». Один повторяемый комплект карт.
+function grain(){if(GRAIN)return GRAIN;const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#858585';x.fillRect(0,0,S,S);let z=971;const rand=()=>{z=(Math.imul(z,1664525)+1013904223)|0;return(z>>>0)/4294967296};
+  x.lineCap='round';for(let i=0;i<19000;i++){const a=rand()*S,b=rand()*S,l=1.2+rand()*2.9,t=rand()*TAU,d=65+Math.round(rand()*125);x.strokeStyle=`rgba(${d},${d},${d},${.24+rand()*.45})`;x.lineWidth=.6+rand()*.65;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+Math.cos(t+.7)*l*.65,b+Math.sin(t+.7)*l*.65,a+Math.cos(t)*l,b+Math.sin(t)*l);x.stroke()}
+  const src=x.getImageData(0,0,S,S),p=new Uint8Array(src.data.length),f=new Uint8Array(src.data.length);for(let i=0;i<p.length;i+=4){const h=src.data[i];p[i]=p[i+1]=p[i+2]=h;p[i+3]=255;const v=clamp(236+(h-128)*.72,185,255);f[i]=f[i+1]=f[i+2]=v;f[i+3]=255}const tex=v=>{const t=new T.DataTexture(v,S,S);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1.25,1.25);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=2;t.needsUpdate=true;t.userData.keep=1;return t};GRAIN=tex(p);FABRIC=tex(f);return GRAIN}
+function soft(color,env,opts={}){const bump=grain(),shade=new T.Color(color).lerp(new T.Color('#f6e5db'),.28);const m=new T.MeshPhysicalMaterial({color,roughness:.94,metalness:0,envMap:env,envMapIntensity:.22,map:FABRIC,bumpMap:bump,bumpScale:.053,sheen:.64,sheenColor:shade,sheenRoughness:.85,specularIntensity:.27,...opts});m.userData.keep=1;return m}
+function thread(color,env,opts={}){const m=soft(color,env,{bumpScale:.014,roughness:.77,envMapIntensity:.14,sheen:.17,...opts});m.userData.keep=1;return m}
+function keep(mesh){mesh.userData.keep=1;if(mesh.geometry)mesh.geometry.userData.keep=1;mesh.frustumCulled=false;return mesh}
+function sphere(rx,ry,rz,x=0,y=0,z=0,w=28,h=20){return new T.SphereGeometry(1,w,h).scale(rx,ry,rz).translate(x,y,z)}
+function mesh(g,m,parent){const o=keep(new T.Mesh(g,m));if(parent)parent.add(o);return o}
+function group(parent){const o=new T.Group();o.userData.keep=1;if(parent)parent.add(o);return o}
+function merged(a){const g=mergeGeometries(a,false);a.forEach(o=>o.dispose());return g}
+function line(pts,r=.017,steps=22){return new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),steps,r,8,false)}
+function roundLine(pts,r,m,parent){const a=[line(pts,r),sphere(r,r,r,...pts[0],10,8),sphere(r,r,r,...pts[pts.length-1],10,8)];return mesh(merged(a),m,parent)}
+function pathOnEllipsoid(x,y,rx,ry,rz,cy=0,offset=.025){return rz*Math.sqrt(Math.max(.02,1-(x/rx)**2-((y-cy)/ry)**2))+offset}
+function ellipsoidLine(points,rx,ry,rz,cy,m,parent,r=.012){return roundLine(points.map(([x,y])=>[x,y,pathOnEllipsoid(x,y,rx,ry,rz,cy)]),r,m,parent)}
+const PATTERN={she:{body:'#f5b2b4',inner:'#fff0cc',seam:'#dc9298'},he:{body:'#efebe4',inner:'#f8f6e8',seam:'#b7b7b6'},cat:{body:'#d7a47d',inner:'#ffeccf',seam:'#af7c54'},mum:{body:'#b99ac9',inner:'#f7e0d1',seam:'#9171a6'},sis:{body:'#f4c2a2',inner:'#fff5da',seam:'#d88f7e'},pal:{body:'#92c4ca',inner:'#e8f4e3',seam:'#6a9da7'},doll:{body:'#e9c9ae',inner:'#f8ead8',seam:'#cba78b'}};
+const flip=(k,points)=>points.map(p=>[p[0]*k,p[1],p[2],p[3]]);
+function neutral(who){const can=who==='he',a=can?[[.23,1.14,.005,.12],[.45,1.03,.12,.136],[.58,.85,.19,.135],[.60,.69,.21,.115]]:[[.17,1.135,.015,.118],[.32,.99,.14,.132],[.46,.83,.20,.134],[.49,.665,.2,.11]],l=can?[[.19,.48,.03,.16],[.24,.34,.07,.17],[.24,.18,.12,.148],[.24,.10,.13,.132]]:[[.16,.57,.02,.17],[.20,.40,.09,.18],[.235,.19,.14,.15],[.245,.10,.15,.132]];return[-1,1].map(s=>flip(s,a)).concat([-1,1].map(s=>flip(s,l)))}
+// Трубка с мягким округлым концом, гладким локтем и весами от рига.
+// Лапа не заменяется отдельным кубиком при движении: её ткань гнётся вместе с позой.
+function sweep(chain){const c=chain.c,p=c.map(q=>V(...q.slice(0,3))),curve=new T.CatmullRomCurve3(p,false,'centripetal');const rings=36,side=20,pos=[],uv=[],skin=[],idx=[];let normal=V(0,0,1);const length=chain.L;
+  for(let j=0;j<=rings;j++){const top=rings-7,cp=chain.arm&&j>top?(j-top)/7*PI/2:0,v=chain.arm?Math.min(1,j/top):j/rings,center=curve.getPointAt(v),tan=curve.getTangentAt(v).normalize();if(Math.abs(tan.dot(normal))>.98)normal=V(0,1,0);const bin=normal.clone().cross(tan).normalize(),nor=tan.clone().cross(bin).normalize();const a=curve.getUtoTmapping(v)*3,lo=Math.min(2,Math.floor(a)),t=a-lo,r0=c[lo][3],r1=c[lo+1][3],cap=chain.arm?(j===rings?.012:cp?Math.cos(cp):j===0?.86:1):j===rings?0.02:j>=rings-6?Math.cos((j-(rings-6))/6*PI/2):j===0?.86:1,rad=(r0+(r1-r0)*t)*cap;
+    const dist=v*length,lower=clamp((dist-chain.e+.075)/.15,0,1),blend=lower*lower*(3-2*lower);
+    // Кисть — ровный шарик вокруг точки H; ступня чуть вытянута, как раньше.
+    if(cp)center.addScaledVector(tan,r1*Math.sin(cp));else if(!chain.arm&&j>=rings-6)center.addScaledVector(tan,.055*(j-(rings-6))/6);
+    for(let i=0;i<=side;i++){const u=i/side,an=u*TAU,pt=center.clone().addScaledVector(nor,rad*Math.cos(an)).addScaledVector(bin,rad*Math.sin(an));pos.push(pt.x,pt.y,pt.z);uv.push(u,v);skin.push(blend);if(i<side&&j<rings){const k=j*(side+1)+i;idx.push(k,k+side+1,k+1,k+1,k+side+1,k+side+2)}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('aBlend',new T.Float32BufferAttribute(skin,1));g.setIndex(idx);g.computeVertexNormals();return g}
+// Такой же жест/походка, как в прежнем движке, но с собственными деформируемыми сетками.
+// Индивидуальные матрицы верхнего и нижнего суставов передаются без аллокаций на кадр.
+function flexMaterial(base,q,i){const m=base.clone(),leg=i>1,side=i%2?1:-1;const U={uUpper:{value:q.rig.B.value[i*2]},uLower:{value:q.rig.B.value[i*2+1]},uRig:q.rig.on,uArm:q.uArm,uRun:q.uRun};m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);const sd=side.toFixed(1),common=`\nattribute float aBlend; uniform mat4 uUpper,uLower; uniform float uRig; uniform vec3 uArm; uniform vec2 uRun;\nmat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}`;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>'+common).replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\nmat4 sk=mat4(1.)*(1.-uRig)+(uUpper*(1.-aBlend)+uLower*aBlend)*uRig;objectNormal=mat3(sk)*objectNormal;`).replace('#include <begin_vertex>',`#include <begin_vertex>\ntransformed=(sk*vec4(transformed,1.)).xyz;\n${leg?`float stride=sin(uRun.y+${side===1?'3.141593':'0.'})*.48*uRun.x;transformed.yz=vec2(.5,0.)+rot(stride)*(transformed.yz-vec2(.5,0.));`:`float sw=uArm.z*${side===1?'uArm.y':'uArm.x'}*smoothstep(.15,.55,abs(transformed.x));transformed.xy=vec2(${sd}*.22,.98)+rot(sw)*(transformed.xy-vec2(${sd}*.22,.98));`}`)};m.customProgramCacheKey=()=>`plush-${i}`;m.userData.keep=1;return m}
+// Помещаем подошву/декоративную манжету на нижний сустав; веса скалярные.
+function lowerGeo(g,weight=1){g.setAttribute('aBlend',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(weight),1));return g}
+function limbs(q,env,palette,parent){const arms=soft(palette.body,env),mitt=soft(palette.inner,env,{bumpScale:.022});for(let i=0;i<4;i++){const c=q.rig.CH[i],g=sweep(c),m=flexMaterial(arms,q,i),o=mesh(g,m,parent);o.name='plush-limb-'+i;if(i<2&&q.plush==='she'){const h=c.H,m2=flexMaterial(mitt,q,i);mesh(lowerGeo(sphere(.111,.118,.111,h.x,h.y+.038,h.z,24,18)),m2,parent)}if(i>1){const h=c.H;mesh(lowerGeo(sphere(.154,.125,.177,h.x,h.y+.017,h.z+.012,28,20)),m,parent)}}}
+// Разметка лица следует той же локальной системе, что мимика и реплики.
+function faceParts(q,env,kind,palette){const H=q.HD,P=q.parts,can=kind==='he',cat=kind==='cat',black=thread('#232025',env),dark=thread('#422830',env),cream=thread('#fff9ec',env),noseM=thread('#302329',env),px=.218,ey=.064,ez=can?.505:.477;
+  if(palette===PATTERN.she){
+    // Fit embroidery to the cheeks, including in profile.
+    const z=(x,y)=>pathOnEllipsoid(x,y,.724,.59,.534,-.13,.011);
+    const sew=(part,points,r)=>roundLine(points.map(([x,y])=>[x,y,z(x,y)]),r,black,P[part]);
+    for(const key of ['hec','hgl','hbr','h','hms','hmo','hea','heb','hmg'])P[key]=group(H);
+    q.eyeSpacing=.18;
+    P.heo=mesh(merged([-1,1].map(s=>sphere(.077,.082,.026,s*.18,-.13,z(s*.18,-.13)))),black,H);
+    for(const side of [-1,1]){
+      const x=side*.18;
+
+      sew('hec',[[x-.06,-.13],[x,-.16],[x+.06,-.13]],.016);
+      sew('hea',[[side*.09,-.10],[x,-.15],[side*.25,-.12]],.021);
+      sew('hms',[[0,-.309],[side*.05,-.37],[side*.102,-.37],[side*.147,-.337]],.016);
+    }
+    sew('hbr',[[-.283,.18],[-.18,.098],[-.085,.024]],.029);
+    sew('hbr',[[.135,.019],[.19,.018],[.25,.014]],.016);
+    mesh(sphere(.074,.068,.035,0,-.224,z(0,-.224)),black,P.h);
+    sew('hms',[[0,-.242],[0,-.28],[0,-.31]],.016);
+    sew('hmg',[[-.09,-.36],[0,-.33],[.09,-.36]],.018);
+    const mouth=mesh(sphere(.077,.059,.023,0,0,0),dark,P.hmo);
+    mouth.position.set(0,-.339,z(0,-.339));mouth.rotation.x=.4;
+  }else{
+  const eyes=[-1,1].map(s=>sphere(can?.087:.081,can?.103:.09,.038,s*px,ey,ez,26,18));P.heo=mesh(merged(eyes),black,H);P.heo.name='embroidered eyes';
+  P.hec=group(H);for(const s of[-1,1]){roundLine([[s*px-.072,ey-.005,ez],[s*px-.045,ey-.029,ez+.012],[s*px,ey-.04,ez+.017],[s*px+.045,ey-.029,ez+.012],[s*px+.072,ey-.005,ez]],.017,black,P.hec)}
+  P.hgl=group(H);if(can){for(const s of[-1,1]){mesh(sphere(.026,.028,.012,s*px+.021,ey+.033,ez+.034,12,10),cream,P.hgl);mesh(sphere(.011,.013,.008,s*px-.022,ey-.012,ez+.035,10,8),cream,P.hgl)}}
+  P.hbr=group(H);if(!can){let off=cat?.01:0;roundLine([[-.345,.31+off,.37],[-.278,.245+off,.44],[-.188,.17+off,.491]],.027,black,P.hbr);roundLine([[.165,.199+off,.497],[.228,.208+off,.48],[.298,.206+off,.438]],.022,black,P.hbr)}
+  P.h=group(H);if(!can)mesh(sphere(.083,.064,.043,0,-.078,.495,22,18),noseM,P.h);
+  P.hms=group(H);if(can)roundLine([[-.13,-.12,.517],[-.092,-.177,.548],[0,-.198,.56],[.092,-.177,.548],[.13,-.12,.517]],.023,black,P.hms);else{roundLine([[0,-.12,.536],[0,-.183,.539],[-.047,-.222,.525],[-.104,-.209,.519],[-.142,-.174,.505]],.018,black,P.hms);roundLine([[0,-.183,.539],[.047,-.222,.525],[.104,-.209,.519],[.142,-.174,.505]],.018,black,P.hms)}
+  P.hmo=group(H);mesh(sphere(.103,.078,.026,0,-.202,can?.548:.53,22,16),dark,P.hmo);mesh(sphere(.058,.024,.016,0,-.23,can?.569:.551,16,10),thread('#ef8aab',env),P.hmo);if(!can)roundLine([[0,-.12,.536],[0,-.148,.54]],.015,black,P.hmo);
+  P.hea=group(H);for(const s of[-1,1]){roundLine([[s*.09,.12,ez+.02],[s*.21,.074,ez+.038],[s*.29,.095,ez]],.021,black,P.hea);roundLine([[s*.15,.145,ez+.021],[s*.31,.22,ez-.034]],.022,black,P.hea)}P.heb=group(H);P.hmg=group(H);roundLine([[-.10,-.18,.54],[0,-.19,.56],[.10,-.18,.54]],.022,black,P.hmg);
+  }
+  q.face=(closed,open)=>{const a=!!q.angry;P.hec.visible=!!closed&&!a;P.heo.visible=!closed&&!a;P.hgl.visible=!closed&&!a;P.hmo.visible=!!open;P.hms.visible=!open&&!a;P.hbr.visible=!a;P.hea.visible=a;P.hmg.visible=a&&!open;P.heb.visible=false};q.face(false,false)
+}
+function ears(q,kind,head,env,palette){const body=soft(palette.body,env),inset=soft(palette.inner,env,{bumpScale:.02});q.ears=[];
+  for(const s of[-1,1]){const cat=kind==='cat',g=group(head);g.position.set(s*(cat?.30:.20),cat?.28:.38,-.015);q.ears.push(g);
+    mesh(sphere(cat?.19:.154,cat?.28:.38,.126).rotateZ(-s*(cat?.36:.25)).translate(s*(cat?.03:.05),cat?.11:.335,-.01),body,g);
+    mesh(sphere(cat?.104:.102,cat?.185:.293,.055).rotateZ(-s*(cat?.36:.25)).translate(s*(cat?.04:.05),cat?.12:.35,.094),inset,g)}
+}
+// Rounded stuffed panels. Keep the two bone weights continuous across the cuff.
+function stuffedLimbs(q,env,palette,parent){
+  for(let i=0;i<4;i++){
+    const side=i%2?1:-1,arm=i<2;
+    const g=sphere(1,1,1,0,0,0,48,48),p=g.attributes.position;
+    const colors=[],weights=[],rose=new T.Color(palette.body),ivory=new T.Color(palette.inner);
+    for(let j=0;j<p.count;j++){
+      const x=p.getX(j),y=p.getY(j),z=p.getZ(j),t=(1-y)/2;
+      const k=clamp((t-.34)/.32,0,1);
+      weights.push(k*k*(3-2*k));
+      colors.push(...rose.clone().lerp(ivory,arm?clamp((t-.66)*30,0,1):0).toArray());
+      if(arm){
+        const w=.112*(1+.25*t*t);
+        p.setXYZ(j,side*(.362-.183*y)+x*w*.79,.707+.20*y+side*x*w*.61,.02+.11*t+z*w);
+      }else{
+        const h=Math.sign(y)*Math.pow(Math.abs(y),.76);
+        const w=.166*(1+.34*y*y+.08*y);
+        p.setXYZ(j,side*(.19+.005*y)+x*w,.258+.258*h,.043+.044*t+z*w*1.09);
+      }
+    }
+    g.setAttribute('aBlend',new T.Float32BufferAttribute(weights,1));
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    g.computeVertexNormals();
+    const m=flexMaterial(soft('#ffffff',env,{vertexColors:true,bumpScale:.013,sheen:.38}),q,i);
+    mesh(g,m,parent).name='plush-limb-'+i;
+  }
+}
+function stuffedRabbit(q,env,palette){
+  const P=q.parts,body=soft(palette.body,env,{bumpScale:.014,sheen:.38});
+  P.fb=group(q.root);
+  const torso=sphere(1,1,1,0,0,0,64,48),p=torso.attributes.position;
+  for(let j=0;j<p.count;j++){
+    const y=p.getY(j),w=1-.21*y+.14*y*y;
+    p.setXYZ(j,.383*w*p.getX(j),.548+.37*y,.025+.31*w*p.getZ(j)-.006*Math.exp(-900*p.getX(j)**2));
+  }
+  torso.computeVertexNormals();mesh(torso,body,P.fb);
+  stuffedLimbs(q,env,palette,P.fb);
+  P.ft=group(q.root);P.ft.position.set(0,.52,-.26);
+  mesh(sphere(.145,.145,.145),body,P.ft);
+  const head=sphere(1,1,1,0,0,0,80,64),v=head.attributes.position;
+  for(let j=0;j<v.count;j++){
+    const x=v.getX(j),y=v.getY(j),z=v.getZ(j);
+    const w=1-.037*y+.055*y*y;
+    v.setXYZ(j,x*.724*w,-.13+.59*y+.046*Math.min(0,y)**4,.534*z*w-.005*Math.exp(-900*x*x));
+  }
+  head.computeVertexNormals();P.fh=mesh(head,body,q.HD);
+  q.ears=[];
+  for(const s of [-1,1]){
+    const ear=group(P.fh);q.ears.push(ear);ear.position.set(s*.145,.276,-.06);
+    const g=sphere(1,1,1,0,0,0,80,68),a=g.attributes.position,colors=[];
+    const pink=new T.Color(palette.body),cream=new T.Color(palette.inner);
+    for(let j=0;j<a.count;j++){
+      const x=a.getX(j),y=a.getY(j),z=a.getZ(j),w=1+.28*y;
+      const d=Math.hypot(x/.57,(y+.065)/.80);
+      const inset=z>0?clamp((1-d)*6,0,1):0;
+      const bend=s>0?.205:.145;
+      a.setXYZ(j,.218*x*w+s*bend*(y+1)*.45,.36+.462*y,.15*z-.033*inset*inset*(3-2*inset)+.034*y*y);
+      colors.push(...pink.clone().lerp(cream,clamp(inset*2,0,1)).toArray());
+    }
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+    mesh(g,soft('#ffffff',env,{vertexColors:true,bumpScale:.014,sheen:.38}),ear);
+  }
+}
+function bunny(q,env,palette,kind){const root=q.root,H=q.HD,P=q.parts,body=soft(palette.body,env),seam=thread(palette.seam,env,{bumpScale:.007});P.fb=group(root);mesh(sphere(.368,.466,.282,0,.795,.015,40,30),body,P.fb);limbs(q,env,palette,P.fb);
+  // Тонкий срединный шов, без проволочного контура.
+  const bodyPts=[];for(let i=0;i<=10;i++){const y=.38+i*.081;bodyPts.push([0,y,.282*Math.sqrt(Math.max(.03,1-((y-.795)/.466)**2))+.016])}roundLine(bodyPts,.006,seam,P.fb);
+  P.ft=group(root);P.ft.position.set(0,.66,-.19);mesh(sphere(.175,.171,.16,0,0,-.09,24,18),body,P.ft);
+  const shape=[.59,.493,.472,.025];
+  P.fh=mesh(sphere(...shape.slice(0,3),0,shape[3],0,48,36),body,H);ears(q,kind,P.fh,env,palette);
+  // Шов головы спереди и сверху даёт ощущение сшитой мягкой игрушки.
+  const stitch=[];for(let j=0;j<=22;j++){const y=-.44+j*.041;stitch.push([0,y,pathOnEllipsoid(0,y,...shape,.002)])}roundLine(stitch,.0065,seam,P.fh);
+  if(kind==='cat'){for(const s of[-1,1]){for(let i=0;i<3;i++){const y=-.09+(i-1)*.056,x0=s*.26,x1=s*(.38+.015*i);ellipsoidLine([[x0,y],[x1,y+(.016*(i-1))]],.59,.493,.472,.025,seam,P.fh,.009)}}}
+}
+// Шёлкографика по ткани: оригинальная молния-звезда, мягкий серебристый орнамент,
+// надписи из референса. Не используем чужой готовый графический товарный знак.
+let LABEL;
+function labelTexture(){if(LABEL)return LABEL;const c=document.createElement('canvas');c.width=1024;c.height=1536;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.lineCap='round';x.lineJoin='round';
+  const line=(pts,w,col)=>{x.beginPath();x.moveTo(...pts[0]);pts.slice(1).forEach(p=>x.lineTo(...p));x.lineWidth=w;x.strokeStyle=col;x.stroke()};
+  // Тонкие серебряные узоры по бокам этикетки, словно стежки.
+  for(const s of[-1,1]){for(let i=0;i<4;i++){const X=512+s*(320+i*34);x.beginPath();x.moveTo(X,136+i*60);x.bezierCurveTo(512+s*(430+i*17),370+i*95,512+s*(225+i*30),650+i*79,512+s*(405+i*20),900+i*56);x.lineWidth=7;x.strokeStyle='rgba(137,147,157,.23)';x.stroke();x.beginPath();x.moveTo(X,1050+i*50);x.bezierCurveTo(512+s*470,1190+i*25,512+s*140,1310+i*35,512+s*420,1450+i*18);x.stroke()}}
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#24242b';x.font='800 61px Arial, sans-serif';x.fillText('ZERO SUGAR',512,128);
+  // Мягкий асимметричный символ электрической искры (не клон логотипа).
+  const bolt=[[553,226],[378,464],[482,475],[421,655],[665,371],[545,371],[609,226],[553,226]];x.beginPath();x.moveTo(...bolt[0]);bolt.slice(1).forEach(p=>x.lineTo(...p));x.fillStyle='#aeb5bc';x.fill();x.strokeStyle='#37343a';x.lineWidth=19;x.stroke();line([[566,256],[420,440],[513,448]],6,'#ebedf0');
+  for(const [cx,cy,s]of[[288,359,1],[748,498,.8],[326,589,.56]]){x.beginPath();x.moveTo(cx,cy-29*s);x.lineTo(cx+8*s,cy-8*s);x.lineTo(cx+29*s,cy);x.lineTo(cx+8*s,cy+8*s);x.lineTo(cx,cy+29*s);x.lineTo(cx-8*s,cy+8*s);x.lineTo(cx-29*s,cy);x.lineTo(cx-8*s,cy-8*s);x.closePath();x.fillStyle='#aab4be';x.fill();x.lineWidth=6;x.strokeStyle='#949da5';x.stroke()}
+  const text=(s,y,size)=>{x.font=`800 ${size}px Arial, sans-serif`;x.fillStyle='#262429';x.fillText(s,512,y);x.lineWidth=3;x.strokeStyle='rgba(70,65,68,.65)';x.strokeText(s,512,y)};text('МОНСТРИК',1055,94);text('E N E R G Y',1160,52);text('ULTRA WHITE',1240,66);line([[360,1296],[664,1296]],4,'rgba(125,132,142,.5)');
+  LABEL=new T.CanvasTexture(c);LABEL.colorSpace=T.SRGBColorSpace;LABEL.anisotropy=4;LABEL.userData.keep=1;return LABEL;
+}
+function canRadius(y){const a=[[-1.0,0],[-.99,.28],[-.96,.4],[-.90,.475],[-.78,.52],[.72,.52],[.84,.5],[.93,.44],[.98,.33],[1.0,0]];for(let i=1;i<a.length;i++)if(y<=a[i][0]){const k=(y-a[i-1][0])/(a[i][0]-a[i-1][0]);return a[i-1][1]+k*(a[i][1]-a[i-1][1])}return 0}
+function canBody(){const a=[[-1,0],[-.995,.24],[-.982,.33],[-.962,.40],[-.93,.443],[-.89,.476],[-.84,.501],[-.78,.52],[-.56,.529],[-.24,.53],[.1,.528],[.45,.526],[.72,.52],[.79,.511],[.845,.493],[.89,.473],[.929,.441],[.957,.39],[.978,.315],[.989,.22],[.995,0]];return new T.LatheGeometry(a.map(([y,r])=>new T.Vector2(r,y)),56)}
+function canLabel(){const p=[],u=[],ix=[],N=28,M=40;for(let j=0;j<=M;j++){const v=j/M,y=-.82+v*1.66,rad=canRadius(y)+.036;for(let i=0;i<=N;i++){const t=i/N,ang=(t-.5)*2.12;p.push(Math.sin(ang)*rad,y,Math.cos(ang)*rad*1.02);u.push(t,v);if(i<N&&j<M){const k=j*(N+1)+i;ix.push(k,k+1,k+N+1,k+1,k+N+2,k+N+1)}}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();return g}
+function can(q,env,palette){const H=q.HD,P=q.parts;P.fb=group(q.root);limbs(q,env,palette,P.fb);P.ft=group(q.root);
+  const ivory=soft(palette.body,env,{bumpScale:.026}),rim=soft('#adadb0',env,{bumpScale:.035}),edge=soft('#c6c7c6',env,{bumpScale:.026});P.fh=mesh(canBody().scale(1,1,1.02),ivory,H);
+  // Валик-крышка и нижний шов — именно ткань, а не металлическая жесть.
+  mesh(new T.TorusGeometry(.426,.071,20,56).rotateX(PI/2).translate(0,.943,0),rim,P.fh);mesh(sphere(.428,.048,.431,0,.973,0,40,14),rim,P.fh);mesh(new T.TorusGeometry(.415,.043,16,48).rotateX(PI/2).translate(0,-.94,0),edge,P.fh);
+  mesh(canLabel(),soft('#ffffff',env,{map:labelTexture(),transparent:true,alphaTest:.012,depthWrite:false,bumpScale:.009,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:T.DoubleSide}),P.fh);
+  const seam=thread('#acafad',env);roundLine([[0,-.8,-.522],[0,-.3,-.535],[0,.3,-.535],[0,.8,-.498]],.007,seam,P.fh);
+}
+function headgear(q,env){const P=q.parts,H=q.HD,can=q.plush==='he',top=can?.94:.43,faceZ=can?.55:.51;const colors={c1:'#f3b3bd',c2:'#b9b5b1',c3:'#dc4e63',c4:'#312943',fl:'#f0b857',g:'#4c3345'};
+  for(const k of['c1','c2','c3','c4']){const m=soft(colors[k],env),g=P['h'+k]=group(H),r=can?.43:.235,base=top+(can?.035:.065),z=can?0:.105;
+    if(k==='c3'){
+      // Колпак с мягким согнутым кончиком и отдельным меховым краем.
+      const h=can?.43:.37,profile=[[0,r],[.035,r*.97],[h*.27,r*.78],[h*.52,r*.48],[h*.77,r*.24],[h*.92,r*.115],[h,0]],geo=new T.LatheGeometry(profile.map(([y,x])=>new T.Vector2(x,y)),36),p=geo.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),f=y/h;p.setX(i,p.getX(i)+Math.pow(f,1.7)*r*.62);p.setY(i,y+base);p.setZ(i,p.getZ(i)+z)}geo.computeVertexNormals();mesh(geo,m,g);
+      const fleece=soft('#fff6e5',env,{bumpScale:.05});mesh(new T.TorusGeometry(r*.92,can?.055:.045,14,40).rotateX(PI/2).translate(0,base, z),fleece,g);mesh(sphere(can?.085:.066,can?.085:.066,can?.085:.066,r*.62,base+h,z,24,16),fleece,g);
+    }else if(k==='c1'){
+      mesh(sphere(r,r*.43,r*.91,0,base, z,32,20),m,g);mesh(new T.TorusGeometry(r*.85,.034,12,32).rotateX(PI/2).translate(0,base-.035,z),m,g);mesh(sphere(r*.86,.028,r*.51,0,base-.055,z+r*.61,26,12),m,g);
+    }else if(k==='c2'){
+      mesh(sphere(r*.82,.115,r*.78,0,base+.075,z,32,20),m,g);mesh(sphere(r*1.22,.027,r*1.14,0,base-.005,z,40,12),m,g);mesh(new T.TorusGeometry(r*.78,.026,10,36).rotateX(PI/2).translate(0,base+.02,z),soft('#a27659',env),g);
+    }else{
+      mesh(sphere(r*1.1,r*.48,r,0,base+.02,z,32,20),m,g);mesh(sphere(r*.90,.038,r*.35,0,base-.035,z+r*.58,24,12),m,g);
+    }g.visible=false;g.userData.tint=m}
+  P.hfl=group(H);const fl=soft('#ffe19b',env);for(let i=0;i<5;i++){const a=i*TAU/5;mesh(sphere(.073,.073,.035,.40+.09*Math.cos(a),top-.02+.09*Math.sin(a),.33,16,10),fl,P.hfl)}mesh(sphere(.05,.05,.052,.40,top-.02,.35,16,10),soft('#a9764e',env),P.hfl);P.hfl.visible=false;P.hfl.userData.tint=fl;
+  const frames=(k,dark)=>{const g=P[k]=group(H),m=thread(dark?'#352645':'#bd9461',env);for(const s of[-1,1]){const a=new T.TorusGeometry(.125,.022,10,24);a.scale(1.1,.83,1).translate(s*.22,.07,faceZ+.026);mesh(a,m,g);if(dark)mesh(sphere(.125,.089,.015,s*.22,.07,faceZ+.022,22,14),soft('#29243b',env,{roughness:.24,bumpScale:0}),g)}roundLine([[-.083,.09,faceZ+.03],[0,.113,faceZ+.045],[.083,.09,faceZ+.03]],.014,m,g);g.visible=false};frames('hg1',true);frames('hg2',false);
+  P.hbl=group(H);mesh(sphere(.38,.115,.065,0,.07,faceZ+.01,28,15),soft('#cf8aa6',env),P.hbl);P.hbl.visible=false;
+  if(q.eyeSpacing)for(const accessory of [P.hg1,P.hg2,P.hbl]){
+    accessory.position.set(0,-.2,.048);
+    accessory.scale.x=.84;
+  }
+}
+function clothes(q,env){const P=q.parts,R=q.root,can=q.plush==='he',s=can?1.03:.7,m=(color)=>soft(color,env);const shell=(k,color,geo)=>{const g=P[k]=group(R),mat=m(color);mesh(geo,mat,g);g.userData.tint=mat;g.visible=false;return g};
+  // Съёмные аксессуары — собственные формы, под пропорции именно этих героев.
+  // В одежде канистра остаётся узнаваемой: поясной жилет и ворот ниже лица.
+  const rad=can?.535:.379;
+  const waist=can?.64:.81;
+  const band=new T.TorusGeometry(rad*.99,.058,14,40).rotateX(PI/2).translate(0,waist+.13,0);shell('bn','#e26b87',band);
+  const vestShape=()=>{const r=rad+.025;const points=[new T.Vector2(r*.75,waist-.34),new T.Vector2(r*.96,waist-.26),new T.Vector2(r,waist+.11),new T.Vector2(r*.82,waist+.24)];return new T.LatheGeometry(points,40,-2.62,5.24)};
+  shell('bv','#e7a26e',vestShape());shell('bt','#b0c9d8',new T.LatheGeometry([new T.Vector2(rad*.72,waist-.36),new T.Vector2(rad+.03,waist-.24),new T.Vector2(rad+.025,waist+.17),new T.Vector2(rad*.76,waist+.29)],42));
+  const suitProfile=[[rad*.76,waist-.42],[rad+.045,waist-.24],[rad+.05,waist+.16],[rad*.83,waist+.32]],suit=shell('bk','#8b8ec6',new T.LatheGeometry(suitProfile.map(v=>new T.Vector2(...v)),42));
+  // Спортивные полоски вшиты в костюм, двигаются вместе с ним.
+  const piping=thread('#fff2ed',env);for(const side of[-1,1])for(const offset of[0,.13]){const angle=side*(.78+offset);roundLine(suitProfile.map(([r,y])=>[(r+.007)*Math.sin(angle),y,(r+.007)*Math.cos(angle)]),.012,piping,suit)}
+  shell('bm','#d2a7c7',new T.LatheGeometry([new T.Vector2(rad*.74,waist-.4),new T.Vector2(rad+.02,waist-.26),new T.Vector2(rad+.04,waist+.13),new T.Vector2(rad*.73,waist+.29)],42));
+  P.bs=group(R);const shoes=m('#dba4aa');for(let i=2;i<4;i++){const h=q.rig.CH[i].H;mesh(lowerGeo(sphere(.15,.122,.184,h.x,h.y+.008,h.z+.014,24,16)),flexMaterial(shoes,q,i),P.bs)}P.bs.visible=false;P.bs.userData.tint=shoes;
+}
+// Поддерживает прежние ключи/жесты и безопасен для всех специальных поз сцен.
+export function makePlush(who,env,N=8,variant='stage'){
+  const R=group(),H=group(R),kind=who==='he'?'he':who==='cat'?'cat':who==='doll'?'doll':'she',canKind=kind==='he',P={},C=PATTERN[variant]||PATTERN[kind]||PATTERN.she;
+  R.rotation.order='YXZ';H.position.set(0,canKind?1.28:1.53,canKind?.04:.08);
+  const q={root:R,HD:H,parts:P,plush:kind,variant,rig:makeRig(canKind||kind==='cat'?'he':'she',C===PATTERN.she?[-1,1].map(s=>flip(s,[[.19,.90,.025,.11],[.31,.78,.06,.12],[.42,.66,.09,.12],[.505,.555,.12,.11]])).concat([-1,1].map(s=>flip(s,[[.19,.47,.04,.16],[.19,.34,.06,.17],[.19,.2,.08,.16],[.19,.1,.085,.14]]))):neutral(kind)),uArm:{value:V(0,0,1)},uRun:{value:new T.Vector2()},uTail:{value:new T.Vector2()},uTone:{value:V(1,1,1)},talk:0,happy:0,blink:2.1,shells(){},addParts(){},look(rx,ry,rz){if(canKind){H.rotation.set(clamp(rx*.58,-.16,.16),clamp(ry*.8,-.5,.5),clamp(rz*.47,-.15,.15))}else H.rotation.set(rx,ry,rz)}};
+  q.rig.solid=canKind?SOLID.he:C===PATTERN.she?SOLID.she:SOLID.def;
+  q.bounds={head:[0,canKind?1.28:1.53,canKind?.04:.08],top:canKind?2.3:2.66,halfWidth:canKind?.54:C===PATTERN.she?.724:.60,tail:canKind?null:[0,.66,-.28]};
+  if(canKind)can(q,env,C);else if(C===PATTERN.she)stuffedRabbit(q,env,C);else bunny(q,env,C,kind);P.b=group(R);faceParts(q,env,kind,C);headgear(q,env);clothes(q,env);
+  q.wear=o=>{o=o||{};q.on=o;const toggle=(k,v,c)=>{const p=P[k];if(!p)return;p.visible=!!v;if(c&&p.userData.tint){p.userData.tint.color.set(c);if(k==='bs')p.traverse(z=>{if(z.isMesh)z.material.color.set(c)})}};const h=o.head?.part;for(const k of['fl','c1','c2','c3','c4'])toggle('h'+k,h===k,o.head?.color);toggle('hbl',o.blind);q.neck=o.neck;toggle('bn',o.neck&&!q.warm,o.neck?.color);const g=o.glasses?.part;toggle('hg1',g==='g1');toggle('hg2',g==='g2');const t=o.top;for(const k of['v','t','k','m'])toggle('b'+k,t?.part===k,t?.color);toggle('bs',o.shoes,o.shoes?.color)};q.wear({});q.face(false,false);
+  if(kind==='doll'){const faceKeys=['heo','hec','hgl','hbr','h','hms','hmo','hea','heb','hmg'];q.face=()=>faceKeys.forEach(k=>P[k].visible=false);q.face()}
+  // Мягкие детали реагируют на те же импульсы, что физика и анимация бега.
+  q.flexDetails=()=>{const {x,y}=q.uTail.value,run=q.uRun.value;if(q.ears)q.ears.forEach((g,i)=>{const s=i?1:-1,d=q.eyeSpacing?.52:1;g.rotation.set(d*clamp(-y*.28+run.x*.11*Math.sin(run.y+i),-.34,.34),0,d*clamp(-x*.24+s*y*.11,-.42,.42))});if(!canKind)P.ft.rotation.set(clamp(-y*.8,-.4,.4),clamp(x*.75,-.7,.7),0)};
+  if(variant==='ride'){// seated: hands hold the back/handle and legs hug the bike
+    const r=q.rig;r.to(0,-.43,.93,.53);r.to(1,.43,.93,.53);r.to(2,-.43,.24,.35);r.to(3,.43,.24,.35);r.snap();r.solve(1);q.uArm.value.set(0,0,0)
+  }
+  return q
+}

@@ -30,7 +30,7 @@ def tts(t,sid,speed,steps=10):
     if _t is None:
         d=glob.glob(TTS+'/sherpa-onnx-supertonic-3*/')[0]; c=sherpa_onnx.OfflineTtsConfig(); c.model.num_threads=2
         c.model.supertonic=sherpa_onnx.OfflineTtsSupertonicModelConfig(*[d+n for n in('duration_predictor.int8.onnx','text_encoder.int8.onnx','vector_estimator.int8.onnx','vocoder.int8.onnx','tts.json','unicode_indexer.bin','voice.bin')]); _t=sherpa_onnx.OfflineTts(c)
-    g=sherpa_onnx.GenerationConfig(); g.sid=sid; g.speed=speed; g.num_steps=steps; g.extra={'lang':'ru'}; a=_t.generate(t,g); return np.array(a.samples,dtype='float32'),a.sample_rate
+    g=sherpa_onnx.GenerationConfig(); g.sid=sid; g.speed=speed; g.num_steps=steps; g.extra={'lang':'ru' if re.search('[а-яА-Я]',t) else 'en'}; a=_t.generate(t,g); return np.array(a.samples,dtype='float32'),a.sample_rate
 def make(w,t,src):
     sid,lo,hi,fr,med,rng,du,sp=V[w]
     if '!' in src: med*=1.09; rng*=1.15; du*=.95
@@ -64,7 +64,7 @@ def main():
         k=key(w+'|'+t); p=O+k+'.mp3'; sig=[w,t,list(V[w])]
         if k in old and old[k][:3]==sig and os.path.exists(p): new[k]=old[k]; continue
         T=norm(t)
-        if not re.search('[а-яА-Я]',T): continue
+        if not re.search('[а-яА-Яa-zA-Z]{2}',T): continue
         x=stress(T) if w in RU else T; best=None
         for i in range(4 if w in RU else 1):
             a,r=make(w,x if i<3 else T,t); d=save(a,r,W+'t.mp3'); q=difflib.SequenceMatcher(None,flat(T),flat(hear(W+'t.mp3'))).ratio() if w in RU else 1

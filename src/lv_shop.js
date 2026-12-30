@@ -4,7 +4,7 @@ const HOME={she:[-.6,0,.2,.7,.25],he:[.6,0,.1,.72,-.25]};
 export async function shop(c){await c.load('shop');await c.garb();await c.phu();const mk=await load(),{she,he}=X,{ui}=c;
   const see=(o={})=>{c.view('set',{set:'shop',...HOME,shift:-.045,...o});const d=cast('doll',1.12,.12,-1.25,.78,-.1);dollParts(X.garb);d.calm=1;return d};let doll;
   await c.scene(()=>{c.film('День концерта','Бангкок, магазин 24 часа','5 декабря');doll=see()});await c.say('she','Так. Берём воду и сразу на концерт.');await c.say('he','Конечно. Одну воду.');await c.say('she','Ого, тут можно самим намешать напиток!','Намешать');c.hide();
-  await c.scene(()=>{c.film();doll=see({she:[-.85,0,-.1,.5,.4],he:[.45,0,-.2,.52,-.3],shift:-.3})});const sc=await mix_(c);
+  await c.scene(()=>{c.film();doll=see({she:[-.85,0,-.1,.5,.4],he:[.45,0,-.2,.52,-.3],shift:-.3});doll.root.visible=false});const sc=await mix_(c);
   await c.scene(()=>{ui.game();doll=see()});const tv=toast();tv.scale.setScalar(.66);
   await(!sc.good?c.say('he','Половина на полу. Но вторая половина огонь.'):sc.n>=3?c.say('he','Тут всё сразу. И мне нравится.'):sc.en?c.say('he','Идеально. Я теперь вижу звуки.'):c.say('he','Вкусно! Как отпуск в стакане.'));await(sc.ice?c.say('she','И льда не пожалел. Хрустит!'):c.say('she','И безо льда. Горло перед концертом бережём.'));
   scene.add(tv);c.clean(()=>tv.removeFromParent());snd.pop();X.pose=(dt,t)=>{drive(she,{ry:.25,ly:.1,h1:[.3,.74,.72],h0:[-.44,.62,.25]},dt,7);drive(he,{ly:-.35,lx:.1},dt);tv.rotation.set(.05,-.15+.12*Math.sin(t*1.3),.04*Math.sin(t*2));hold(she,1,tv,{at:[-.02,-.24,0],r:.16})};

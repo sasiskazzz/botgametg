@@ -1,14 +1,14 @@
 // Всё содержание в одном месте. Репозиторий открытый: личное сюда не писать.
-export const TITLE=['Наш 2026','история одного года'], HERO={she:'Рыжик',he:'Монстрик',cat:'Кассир',thai:'Инструктор',stew:'Стюардесса',bari:'Бариста',lucky:'Мистер Лаки',mum:'Мама',sis:'Сестрёнка',pal:'Подруга'};
+export const TITLE=['Наш 2026','история одного года'], HERO={she:'Куки',he:'Монстрик',cat:'Кассир',thai:'Инструктор',stew:'Стюардесса',bari:'Бариста',lucky:'Мистер Лаки',mum:'Мама',sis:'Сестрёнка',pal:'Подруга'};
 export const TEST=1; // 1: на время проверки на карте есть кнопки «открыто всё» и «начать заново». Перед подарком поставить 0
 // Точки на карте по порядку. letter — письмо дня, go — сцена или игра, mem — открытка в альбоме, soon — ещё готовится
 // Остановки по порядку. side: L — воспоминание, R — дорога на Пхукет; mem — открытка в альбоме, soon — ещё готовится
 export const NODES=[
-  {id:'idea',side:'R',icon:'star',name:'Билеты на BTS',sub:'Начало января 2026',mem:'a-idea',text:'Двести четырнадцать тысяч белок в очереди, а последние два билета наши. Роутер до сих пор тёплый.'},
+  {id:'idea',side:'R',icon:'star',name:'Билеты на BTS',sub:'Начало января 2026',mem:'a-idea',text:'Двести четырнадцать тысяч человек в очереди, а последние два билета наши. Роутер до сих пор тёплый.'},
   {id:'photo',side:'L',icon:'cam',name:'Фотосессия',sub:'14 февраля 2026',mem:'a-photo',text:'Пульт от камеры был у нас в руках, поэтому все кадры мы сняли сами. Половина из них смешные, вторая половина очень смешные.'},
   {id:'bag',side:'R',icon:'bag',name:'Собери чемодан',sub:'2 декабря, завтра самолёт'},
   {id:'plane',side:'R',icon:'plane',name:'Самолёт',sub:'3 декабря, десять часов рядом'},
-  {id:'coffee',side:'L',icon:'cup',name:'Кофейня',sub:'14 февраля 2026',mem:'a-coffee',text:'После съёмки пошли греться и просидели до темноты. Одна помпа ванили и один очень важный Министр.'},
+  {id:'coffee',side:'L',icon:'cup',name:'Кофейня «Сёрф»',sub:'14 февраля 2026',mem:'a-coffee',text:'После съёмки пошли греться и просидели до темноты. Именно в «Сёрфе» Монстрик стал Министром.'},
   {id:'bkk',side:'R',icon:'hat',name:'Бангкок',sub:'4 декабря, плюс тридцать'},
   {id:'cabin',side:'L',icon:'home',name:'Пять лет вместе',sub:'13 апреля 2026',mem:'m2',text:'А-фрейм за городом, мангал, джакузи под звёздами и сериал до ночи.'},
   {id:'money',side:'R',icon:'coin',name:'Где взять баты',sub:'4 декабря, обмен'},
@@ -62,4 +62,4 @@ export const ITEMS=[
   {id:'vteal',slot:'top',part:'v',color:'#14b8b0',name:'Жилетка у моря',price:0},{id:'vcoral',slot:'top',part:'v',color:'#ff6d5a',name:'Коралловая',price:0},{id:'vsun',slot:'top',part:'v',color:'#ffc02e',name:'Солнечная',price:300},{id:'twhite',slot:'top',part:'t',color:'#fff6ea',name:'Футболка',price:450},{id:'tnight',slot:'top',part:'t',color:'#4b4fb0',name:'Ночная футболка',price:450},
   {id:'suit',slot:'top',part:'k',only:1,name:'Костюм с полосками',price:0},
   {id:'kred',slot:'shoes',part:'s',color:'#d8404a',name:'Красные кеды',price:400},{id:'kwhite',slot:'shoes',part:'s',color:'#fff8f0',name:'Белые кеды',price:400}];
-export const WEAR={she:{head:'santa',neck:'sred',top:'vteal'},he:{head:'santag',neck:'sgreen',top:'vcoral'}};
+export const WEAR={she:{},he:{}};

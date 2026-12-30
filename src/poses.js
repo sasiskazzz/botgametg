@@ -8,11 +8,15 @@ export const seat=(q,o)=>{q.A=Object.fromEntries(K.map(n=>[n,o[n]||0]))}, still=
 // ладонь к точке сцены: координаты от середины, как в view
 export function hand(q,i,w,o){q.root.updateMatrixWorld(true);q.root.worldToLocal(q0.set(3.1+w[0],-.13+w[1],-8.4+w[2]));q.rig.to(i,q0.x,q0.y,q0.z,o)}
 export const SIT={f0:[-.3,.16,.6],f1:[.3,.16,.6]}, KNEES={h0:[-.32,.42,.5],h1:[.32,.42,.5]}, CHIN={h1:[.16,1.02,.52]}, UP={h0:[-.62,1.62,.15],h1:[.62,1.62,.15]};
-// вещь в лапе: ставит предмет туда, где сейчас ладонь
-export function grip(q,i,o,up=0){q.root.updateMatrixWorld(true);o.position.copy(q.rig.L[i].H);o.position.y+=up;o.position.applyMatrix4(q.root.matrixWorld);return o}
+// Кончик конечности в координатах модели. При выключенной IK берём позу покоя.
+export function limbTip(q,i){const l=q.rig.L[i];return l.w>.002?l.H:l.c.H}
+function gripPoint(q,i,o,up,v){q.root.updateMatrixWorld(true);v.copy(limbTip(q,i));v.y+=up;v.applyMatrix4(q.root.matrixWorld);if(o.parent){o.parent.updateMatrixWorld(true);o.parent.worldToLocal(v)}return v}
+// Вещи в лапах привязаны к решённой IK той же рамки, а не к руке предыдущего кадра.
+// Сохраняем любые дополнительные сдвиги, которыми конкретная игра подправляет положение предмета.
+export function grip(q,i,o,up=0){const v=gripPoint(q,i,o,up,V());o.position.copy(v);const pending=q.gripPending||(q.gripPending=new Map());pending.set(o,{i,up,last:v});q.gripFix=()=>{for(const [obj,p] of pending){const now=gripPoint(q,p.i,obj,p.up,q0);obj.position.add(now.sub(p.last))}pending.clear()};return o}
 
-/* Предмет в лапе. Кисть сама поворачивается к нему, пальцы смыкаются, а предмет встаёт ровно в ладонь уже после расчёта руки.
-   o — предмет (его поворот задан заранее), at — за какую точку его держат, ax — ось рукояти в самом предмете, r — её толщина, n — куда смотрит ладонь (в предмете), k — насколько сжать.
+/* Предмет в лапе. Мягкая лапа прижимается к нему со стороны ладони, а сам предмет встаёт в неё уже после расчёта руки.
+   o — предмет (его поворот задан заранее), at — за какую точку его держат, ax — ось рукояти в самом предмете, r — её толщина, n — куда смотрит ладонь (в предмете).
    Без at-захвата рукой управляют h0/h1 как обычно. */
 const a0=V(0,0,0),n0=V(0,0,0),qw=new T.Quaternion(),qr=new T.Quaternion(),H=[];
 const axis=(q,o,v,t)=>{o.updateWorldMatrix(true,false);o.getWorldQuaternion(qw);q.root.updateMatrixWorld(true);q.root.getWorldQuaternion(qr).invert();return t.set(...v).applyQuaternion(qw).applyQuaternion(qr)};
