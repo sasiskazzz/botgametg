@@ -65,3 +65,33 @@ export const knock=()=>{tone(190,0,.09,.3,'triangle',120);tone(520,0,.05,.12,'sq
 // кошки: «мяу» голосом через бегущий фильтр и мурчание
 export const meow=(k=1,v=.13)=>{if(!A||!on)return;const s=A.currentTime,d=.5/k,o=A.createOscillator(),b=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(430*k,s);o.frequency.linearRampToValueAtTime(690*k,s+d*.35);o.frequency.exponentialRampToValueAtTime(370*k,s+d);b.type='bandpass';b.Q.value=3.2;b.frequency.setValueAtTime(700,s);b.frequency.linearRampToValueAtTime(1900*k,s+d*.4);b.frequency.exponentialRampToValueAtTime(620,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.05);g.gain.setValueAtTime(v,s+d*.55);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(b).connect(g).connect(out);o.start(s);o.stop(s+d+.03)};
 export const purr=()=>{for(let i=0;i<14;i++)hiss(i*.055,.045,.05,120,300)};
+
+// This level uses the same audio clock and master mute as speech and effects.
+export async function concertTrack(){
+  unlock()
+  if(!A)return null
+  const res=await fetch('assets/stadium20.mp3')
+  if(!res.ok)throw Error('concert track')
+  const data=await res.arrayBuffer()
+  return new Promise((ok,no)=>A.decodeAudioData(data,ok,no))
+}
+export function playConcert(buffer,period){
+  if(!buffer||!A)return null
+  const source=A.createBufferSource(),gain=A.createGain()
+  source.buffer=buffer
+  // Extend by whole bars for players who need another try. Skip the export chime.
+  source.loop=true;source.loopEnd=66*period-.04;source.loopStart=source.loopEnd-32*period
+  source.connect(gain).connect(out)
+  const start=A.currentTime
+  gain.gain.setValueAtTime(.62,start)
+  source.start(start)
+  let ended=false
+  return {clock:()=>A.currentTime-start,stop(fade=.09){
+    if(ended)return
+    ended=true
+    const t=A.currentTime
+    gain.gain.setValueAtTime(.62,t);gain.gain.linearRampToValueAtTime(0,t+fade)
+    source.stop(t+fade)
+    source.onended=()=>{source.disconnect();gain.disconnect()}
+  }}
+}
