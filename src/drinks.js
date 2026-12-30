@@ -1,3 +1,4 @@
+import {heroShape} from './heroShape.js';
 // Напитки: у каждого своя посуда, цвет и слои. Уровень в стакане падает, когда пьют
 import {T,X,scene} from './core.js';
 export const MENU=[{id:'cap',n:'Капучино',s:'с сердечком',c:'#c98a58'},{id:'ice',n:'Айс-латте',s:'ваниль, 1 помпа',c:'#d8b48a'},{id:'mat',n:'Матча',s:'зелёная-зелёная',c:'#8fbf5a'},{id:'hal',n:'Латте-халва',s:'с крошкой сверху',c:'#d0a878'},{id:'coc',n:'Какао',s:'с зефиром',c:'#6a4030'},{id:'raf',n:'Раф',s:'сладкий',c:'#efd8b0'}];
@@ -15,4 +16,16 @@ export function drink(id,col){const g=new T.Group(),liq=new T.Group(),top=new T.
     if(id==='raf'){for(let i=0;i<3;i++)add(top,new T.TorusGeometry(.05+.045*i,.009,6,28).rotateX(Math.PI/2),M('#fffaf0',{roughness:.8}),0,H+y0+.012,0)}}
   g.userData.level=k=>{liq.scale.y=Math.max(.06,k);liq.position.y=y0*(1-k)};scene.add(g);g.userData.mouth=id==='ice'||id==='mat'?.74:id==='hal'?.43:.27;return g}
 // усы от пенки
-export function moustache(q,c){const g=new T.Group(),m=new T.MeshStandardMaterial({color:c,roughness:.95});for(let i=-3;i<=3;i++){const s=new T.Mesh(new T.SphereGeometry(.05-.004*Math.abs(i),10,8),m);s.position.set(i*.052,-.135-.012*i*i*.4,.585-.012*Math.abs(i));g.add(s)}q.HD.add(g);return g}
+export function moustache(q,c){
+  const g=new T.Group(),m=new T.MeshStandardMaterial({color:c,roughness:.95});
+  const [x,y,z]=heroShape(q).mouth;
+  g.position.set(x,y+.031,z+.009);
+  for(const side of [-1,1]){
+    const foam=new T.Mesh(new T.SphereGeometry(1,20,12),m);
+    foam.scale.set(.061,.023,.017);
+    foam.position.set(side*.062,0,-.004);
+    foam.rotation.z=-side*.16;
+    g.add(foam);
+  }
+  q.HD.add(g);return g
+}

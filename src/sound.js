@@ -1,5 +1,5 @@
 // Звуки делаются на лету, голоса и сирена лежат в assets/v
-import {DUR,GROUP} from './voices.js';
+import {DUR,GROUP} from './voices.js'; import {PACK} from './voicepacks.js';
 let A=null,out,sea; export let on=true; try{on=localStorage.getItem('god-sound')!=='0'}catch(e){}
 export function unlock(){ if(A){if(A.state!=='running'&&!document.hidden)A.resume().catch(()=>0);return} const K=window.AudioContext||window.webkitAudioContext; if(!K)return; try{A=new K();out=A.createGain();out.gain.value=on?.8:0;{const c=A.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.connect(A.destination);out.connect(c)}
   const n=A.createBuffer(1,A.sampleRate*4,A.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*6}for(let i=0;i<4000;i++)d[i]=d[i]*i/4000+d[d.length-4000+i]*(1-i/4000);
@@ -9,7 +9,13 @@ for(const n of['pointerup','click'])addEventListener(n,()=>{if(A&&A.state!=='run
 export function toggle(){on=!on;try{localStorage.setItem('god-sound',on?'1':'0')}catch(e){}if(out)out.gain.setTargetAtTime(on?.8:0,A.currentTime,.03);return on}
 // голоса: каждая реплика озвучена заранее, файл называется по отпечатку «кто|что сказал»; собирает tools/voice.py
 const bufs={};
-const raw={},fetchRaw=k=>raw[k]||(raw[k]=fetch('assets/v/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete raw[k];return null})),buf=k=>bufs[k]||(bufs[k]=fetchRaw(k).then(b=>b&&new Promise((ok,no)=>A.decodeAudioData(b.slice(0),ok,no))).catch(()=>{delete bufs[k];return null}));
+const raw={},packs=new Map();
+const legacy=k=>fetch('assets/v/'+k+'.mp3').then(r=>{if(!r.ok)throw new Error('voice '+k);return r.arrayBuffer()});
+// Content-addressed packs: fetch a compact group once, then decode only the requested line.
+// A limited cache prevents an entire year's speech from remaining twice in memory.
+function pack(name){if(packs.has(name)){const p=packs.get(name);packs.delete(name);packs.set(name,p);return p}const p=fetch('assets/v/'+name).then(r=>{if(!r.ok)throw new Error('voice pack '+name);return r.arrayBuffer()}).catch(e=>{packs.delete(name);throw e});packs.set(name,p);if(packs.size>8)packs.delete(packs.keys().next().value);return p}
+async function packed(k){const m=PACK[k];if(!m)return legacy(k);try{const b=await pack(m[0]),end=m[1]+m[2];if(end>b.byteLength||m[2]<100)throw new Error('incomplete voice pack');return b.slice(m[1],end)}catch(e){return legacy(k)}}
+const fetchRaw=k=>raw[k]||(raw[k]=packed(k).catch(()=>{delete raw[k];return null})),buf=k=>bufs[k]||(bufs[k]=fetchRaw(k).then(b=>b&&new Promise((ok,no)=>A.decodeAudioData(b.slice(0),ok,no))).catch(()=>{delete bufs[k];return null}));
 const vid=t=>{let x=2166136261;for(let i=0;i<t.length;i++)x=Math.imul(x^t.charCodeAt(i),16777619)>>>0;return x.toString(36)};
 export const voiced=(w,t)=>{const k=vid(w+'|'+t);return DUR[k]?k:''}, prepClip=(...n)=>n.forEach(k=>fetchRaw('x-'+k));
 // голоса уровня качаем заранее, по четыре сразу, в том порядке, в каком они прозвучат
