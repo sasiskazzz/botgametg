@@ -1,6 +1,6 @@
 // Общая 3D-сцена: загрузка, камеры, герои, частицы, цикл
 import * as T from 'three'; import {cl,mix,sm,V,time,rnd,backdrop,frontdrop,Balls,makeSnow} from './world.js'; import * as snd from './sound.js'; import {makePlush} from './plush.js';
-export const VER='17', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const VER='18', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const X={mode:'load',shift:0,pan:0,W:0,H:0,game:null,cast:[],cover:false,frames:0,shake:0};
 export const WHITE=[1,1,1],GOLD=[1,.8,.28],PINK=[1,.36,.42],TEAL=[.45,.9,.7];
 const TIER=[[2.5,16,8],[2,13,7],[1.7,10,6],[1.4,8,5],[1.15,6,4],[1,4,3]]; let tier=0,bad=0,q0=null,lockQ=false,ren,ready=false,last=0,ft=0,fn=0; const stage=$('stage');
@@ -23,8 +23,8 @@ export async function load(step){
 // Новый гардероб встроен в плюшевые модели; асинхронный контракт остаётся для уровней.
 let gb=0;export const garb=()=>gb||(gb=Promise.resolve().then(()=>{X.garb=true;quality()}));
 // ещё герои: мама, сестрёнка, подруга и манекен. Та же модель, другой цвет шерсти и одежда
-const extra={},CASTS={mum:{m:0,tone:[.42,.62,1.4],s:1.02,w:{head:{part:'c2'},glasses:{part:'g1'},top:{part:'t',color:'#7f6ad0'}}},sis:{m:0,tone:[1.05,2.7,4],s:.72,w:{head:{part:'fl'},top:{part:'v',color:'#ff8ab8'}}},pal:{m:0,tone:[.5,1.9,9],s:1,w:{head:{part:'c1',color:'#2f6fb8'},top:{part:'v',color:'#ffc02e'}}},doll:{m:0,tone:[1,1,1],s:1,w:{top:{part:'k'}}}};
-export function cast(k,x,y,z,s,ry=0){const C=CASTS[k];let q=extra[k];if(!q){q=extra[k]=makePlush(k==='doll'?'doll':'she',X.env,8,k);if(k==='mum')X.mum=q;if(k==='sis')X.sis=q;if(k==='pal')X.pal=q}q.warm=true;q.cheer=q.happy=q.sleep=0;q.A=null;q.rig.clear();q.kind=k;q.wear(C.w);q.bx=3.1+x;q.by=-.13+y;q.bz=-8.4+z;q.bs=s*C.s;q.ry=ry;q.root.scale.setScalar(q.bs);scene.add(q.root);X.cast.push(q);return q}
+const extra={},CASTS={mum:{m:0,tone:[.42,.62,1.4],s:1.02,w:{head:{part:'c2',color:'#e4be84'},glasses:{part:'g1'},top:{part:'t',color:'#7f6ad0'}}},sis:{m:0,tone:[1.05,2.7,4],s:.72,w:{head:{part:'fl'},top:{part:'v',color:'#ff8ab8'}}},pal:{m:0,tone:[.5,1.9,9],s:1,w:{head:{part:'c1',color:'#2f6fb8'},top:{part:'v',color:'#ffc02e'}}},doll:{m:0,tone:[1,1,1],s:1,w:{top:{part:'k'}}}};
+export function cast(k,x,y,z,s,ry=0){const C=CASTS[k];let q=extra[k];if(!q){q=extra[k]=makePlush(k==='doll'?'doll':'she',X.env,8,k);if(k==='mum')X.mum=q;if(k==='sis')X.sis=q;if(k==='pal')X.pal=q}q.root.visible=true;q.warm=true;q.cheer=q.happy=q.sleep=0;q.A=null;q.rig.clear();q.kind=k;q.wear(C.w);q.bx=3.1+x;q.by=-.13+y;q.bz=-8.4+z;q.bs=s*C.s;q.ry=ry;q.root.scale.setScalar(q.bs);scene.add(q.root);X.cast.push(q);return q}
 export const dollParts=()=>{const q=extra.doll;if(q){q.wear({top:{part:'k'}});q.face();q.calm=1}};
 // места действия: картинка сзади, иногда ещё одна спереди (fz: где она стоит), и свет
 export const SETS={bar:{mood:'eve',pal:.17},studio:{mood:'studio'},cafeout:{mood:'night',snow:1},cafe:{mood:'warm',fz:-.05},room:{mood:'warm'},air:{mood:'day',fz:-1.0},atm:{mood:'eve'},city:{mood:'eve',fz:-1.2},grill:{mood:'eve',fz:.75},tub:{mood:'night',fz:.7},cabin:{mood:'tv',fz:.05},stage:{mood:'candle'},stadium:{mood:'eve'},roof:{mood:'night',part:1080/1460,snow:1},bed:{mood:'warm'},plane:{mood:'day'},lavka:{mood:'eve'},rest:{mood:'warm',fz:1.15},padel:{mood:'day'},range:{mood:'day'},shop:{mood:'day'},office:{mood:'warm'}};
