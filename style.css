@@ -323,3 +323,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #dress .it b{font-size:13px}
 #dress .slots::-webkit-scrollbar{display:none}
 #dress .swatch.gym{background:#f5ece1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cpath fill='%2309090b' d='M37 9Q50 16 63 9L80 16Q89 25 90 38L75 43L71 33L70 70Q50 74 30 70L29 33L25 43L10 38Q11 25 20 16Z'/%3E%3Cpath fill='%2329292f' d='M37 8L50 15L41 26L33 13ZM63 8L50 15L59 26L67 13ZM10 34L26 39L25 43L9 38ZM90 34L74 39L75 43L91 38Z'/%3E%3Cpath stroke='white' stroke-width='2' d='M50 18V32M58 34l2-4m2 4l2-6m2 6l2-8'/%3E%3C/svg%3E") center/contain no-repeat!important}
+#game #bill{top:calc(var(--top) + 52px);padding:9px 14px;border-radius:12px;transform:none;font-variant-numeric:tabular-nums}
+#game #bill h3{margin:3px 0 6px;font-size:clamp(16px,2.6vh,20px)}
+#game #bill p{font-size:clamp(12px,1.9vh,15px);padding:clamp(1px,.32vh,4px) 0;gap:4px}
+#game #bill b{white-space:nowrap;color:#244742}
+#game #bill small{color:#705f54;font-size:14px}
+#game #bill s{color:#927e70}
+#game #bill strong{display:block;color:#126856;font:400 25px var(--ti);animation:up .24s}
