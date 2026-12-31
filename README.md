@@ -4,7 +4,7 @@
 
 - `src/days.js` — остановки карты, имена героев, купоны, вещи, цены. `soon:1` — уровень ещё готовится и никого не задерживает. **Перед подарком поставить `TEST=0`**: кнопки проверки исчезнут.
 - `src/story.js` — сценарии: кто что говорит и что происходит на каждой остановке.
-- Игры: `photo.js` фотосессия, `drinks.js` кофейня, `bag.js` и `lv_case.js` чемодан, `globe.js` перелёт, `lv_plane.js` самолёт, `money.js` баты, `lv_phone.js` телефон, `lv_shop.js` магазин, `lv_sea.js` Калининград, `lv_wheel.js` колесо удачи, `lv_bday.js` дни рождения и падл, `lv_range.js` стрельбище, `sky.js` тревога, `ride.js`, `act.js` (сценки торга) и `street.js` байк, `piano.js` концерт, `office.js` и `lv_nails.js` кабинет, `lv_bbq.js` и `lv_tub.js` дача, `lv_series.js` сериал.
+- Игры: `photo.js` фотосессия, `drinks.js` кофейня, `bag.js` и `lv_case.js` чемодан, `globe.js` перелёт, `lv_plane.js` самолёт, `money.js` баты, `lv_phone.js` телефон, `lv_shop.js` магазин, `lv_sea.js` Калининград, `cash.js` пересчёт долларов, `lv_wheel.js` колесо удачи, `lv_bday.js` дни рождения и падл, `lv_range.js` стрельбище, `sky.js` тревога, `ride.js`, `act.js` (сценки торга) и `street.js` байк, `piano.js` концерт, `office.js` и `lv_nails.js` кабинет, `lv_bbq.js` и `lv_tub.js` дача, `lv_series.js` сериал.
 - Предмет в лапе: `hold(герой, лапа, предмет, {at,r})` кладёт вещь в ладонь, `reach(...)` тянет лапу к стоящей вещи (вызывать после `drive`). Треугольный тост: `toast.js`.
 - Кофейня собрана из 3D-мебели: `cafe.js`. Военная форма и шарф: `uniform` и `scarf` в `plush.js`. `X.fitW` отодвигает камеру на узком экране (сборка мебели).
 - Стили: `style.css` общий, `css/story.css` сюжетные уровни, `css/mech.css` игры.
