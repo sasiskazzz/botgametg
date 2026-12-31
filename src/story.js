@@ -116,7 +116,7 @@ c.hide();X.pose=(dt,t)=>{drive(X.he,{ry:.1,lx:.25,w1:[.3,1.0+.12*Math.sin(t*2),.
  async shop(c){return shop(c)},
  async sea(c){return sea(c,remember)},
  async bday(c){return bday(c,remember)},
- async wheel(c){await c.load('air','lavka');await c.scene(()=>{c.film('Бангкок','Утро после концерта','6 декабря');spot(c,'cabin')});await c.say('she','Концерт был. Теперь по плану лежать.');await c.say('he','Лететь час двадцать. Даже поспать не успею.');await c.say('she','Ты уже спишь.');await c.say('he','Это разминка.','На Пхукет!');await c.globe({stops:['bkk','hkt'],near:1,top:'Летим на Пхукет'});return wheel(c)},
+ async wheel(c){await c.load('air','fair');await c.scene(()=>{c.film('Бангкок','Утро после концерта','6 декабря');spot(c,'cabin')});await c.say('she','Концерт был. Теперь по плану лежать.');await c.say('he','Лететь час двадцать. Даже поспать не успею.');await c.say('she','Ты уже спишь.');await c.say('he','Это разминка.','На Пхукет!');await c.globe({stops:['bkk','hkt'],near:1,top:'Летим на Пхукет'});return wheel(c)},
  async range(c){return range(c)},
  async series(c){return series(c,remember)},
 

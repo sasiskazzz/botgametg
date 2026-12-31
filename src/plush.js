@@ -613,3 +613,4 @@ function fit24(q,env,o){
     }
   }
 }
+export {soft,thread,sphere,mesh,group,merged,roundLine};
