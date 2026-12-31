@@ -401,6 +401,15 @@ function fit24(q,env,o){
   if(!can&&!q.eyeSpacing)return
   const fabric=(color,opts)=>soft(color,env,opts)
   const trim=(color)=>thread(color,env,{roughness:.6})
+  if(!can){
+    const top=o.top?.id, padded=top==='vsun',suit=top==='suit'
+    const depth=!top?1:padded?1.24:suit?1.16:1.13
+    P.bn.scale.set(!top?1:padded?1.18:1.08,1,depth)
+    P.bn.position.set(0,top?.048:0,.035*(1-depth))
+    for(const piece of P.bn.children.slice(2)){
+      piece.position.z=!top||piece.isGroup?0:padded?.062:suit?.047:.034
+    }
+  }
   if(can){
     if(o.top?.id==='gym'&&!q.gymArms){
       q.gymArms=[0,1].map(i=>{
