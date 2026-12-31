@@ -311,3 +311,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .pow{position:absolute;z-index:3;pointer-events:none;translate:-50% -50%;animation:pow 1.1s both}.pow i{position:absolute;inset:-26px -30px;background:#ffc53a;clip-path:polygon(50% 0,58% 20%,74% 6%,74% 25%,95% 20%,84% 40%,100% 52%,83% 61%,93% 82%,72% 77%,68% 98%,54% 82%,40% 100%,35% 79%,14% 92%,20% 70%,0 66%,15% 49%,3% 28%,25% 30%,24% 8%,42% 21%)}.pow b{position:relative;font:400 27px/1 var(--ti);color:#3a1226;white-space:nowrap}.pow.r i{background:#e4303f}.pow.g i{background:#1f9a63}.pow.r b,.pow.g b{color:#fff}.pow.w i{display:none}.pow.w b{color:#fff;font-size:31px;text-shadow:0 0 3px #2a0f2c,0 3px 0 #2a0f2c,0 0 16px rgba(30,8,40,.9)}@keyframes pow{0%{transform:rotate(var(--r)) scale(.2);opacity:0}14%{transform:rotate(var(--r)) scale(1.22);opacity:1}26%{transform:rotate(var(--r)) scale(.96)}72%{transform:rotate(var(--r)) scale(1);opacity:1}100%{transform:rotate(var(--r)) scale(1.1) translateY(-14px);opacity:0}}
 #db.four:has(:nth-child(3):last-child)>:last-child{grid-column:1/-1}#lv #kmh{position:absolute;right:0;top:66px;height:32px;display:flex;align-items:center;padding:0 10px;border-radius:10px;background:var(--glass);text-decoration:none;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;transition:color .3s}#kmh.g1{color:#ffd76a}#kmh.g2{color:#ffab4a}#kmh.g3{color:#ff7a6a}
 @media(max-width:350px){#nl h3{font-size:14.500px}#lv #kmh{font-size:12px;padding:0 6px;right:-8px}}
+
+/* Wardrobe collection rail */
+#dress .slots{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;gap:4px;padding:0 12px;margin:0 -14px 8px}
+#dress .slots button{flex:none;padding:0 10px;height:36px;font-weight:600}
+#dress .slots [data-s=special]{color:#8e3945;background:#f7dace}
+#dress .slots [data-s=special].on{color:#fff7e6;background:#922838}
+#dress .slots [data-s=special]::before{content:'✦ ';color:#e3a34a}
+#dress .it{width:107px;border-radius:15px}
+#dress .swatch{display:block;width:93px;height:74.4px;border-radius:10px;background:#f5ece1 url(assets/rack24.webp) no-repeat;background-size:500% 500%}
+#dress .it b{font-size:13px}
+#dress .slots::-webkit-scrollbar{display:none}
