@@ -66,5 +66,5 @@ export const ITEMS=[
   {id:'suit',slot:'top',part:'k',only:1,name:'Велюровый костюм',price:0},
   {id:'vteal',slot:'top',part:'v',color:'#14b8b0',name:'Спасжилет',price:0},{id:'vcoral',slot:'top',part:'v',color:'#ff6d5a',name:'Коралловый кардиган',price:0},{id:'vsun',slot:'top',part:'v',color:'#ffc02e',name:'Солнечный пуховик',price:300},{id:'twhite',slot:'top',part:'t',color:'#fff6ea',name:'Поло',price:450},{id:'tnight',slot:'top',part:'t',color:'#4b4fb0',name:'Лунный худи',price:450},
   {id:'kred',slot:'shoes',part:'s',color:'#d8404a',name:'Высокие кеды',price:400},{id:'kwhite',slot:'shoes',part:'s',color:'#fff8f0',name:'Белые кроссовки',price:400}];
-ITEMS.push({id:'gym',slot:'top',part:'gym',hero:'he',special:true,name:'Футболка качка',color:'#173847',price:400});
+ITEMS.push({id:'gym',slot:'top',part:'gym',hero:'he',special:true,name:'Футболка качка',color:'#09090b',price:400});
 export const WEAR={she:{},he:{}};

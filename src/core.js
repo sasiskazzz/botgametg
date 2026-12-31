@@ -1,6 +1,6 @@
 // Общая 3D-сцена: загрузка, камеры, герои, частицы, цикл
 import * as T from 'three'; import {cl,mix,sm,V,time,rnd,backdrop,frontdrop,Balls,makeSnow} from './world.js'; import * as snd from './sound.js'; import {makePlush} from './plush.js';
-export const VER='26', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const VER='27', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const X={mode:'load',shift:0,pan:0,W:0,H:0,game:null,cast:[],cover:false,frames:0,shake:0};
 export const WHITE=[1,1,1],GOLD=[1,.8,.28],PINK=[1,.36,.42],TEAL=[.45,.9,.7];
 const TIER=[[2.5,16,8],[2,13,7],[1.7,10,6],[1.4,8,5],[1.15,6,4],[1,4,3]]; let tier=0,bad=0,q0=null,lockQ=false,ren,ready=false,last=0,ft=0,fn=0; const stage=$('stage');

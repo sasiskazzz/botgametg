@@ -313,6 +313,7 @@ export function makePlush(who,env,N=8,variant='stage'){
 // Formal stage outfit. Keep sleeves on the original articulated limb meshes.
 export function blackTie(q,env){
   const can=q.plush==='he',P=q.parts;
+  q.wear({})
   if(!P.formal){
     const coat=P.formal=group(can?q.HD:q.root);
     if(can)coat.position.y=-1.28;
@@ -374,6 +375,26 @@ export function blackTie(q,env){
 
 // Extra pieces are built once per actor on first fitting, using the same rig as the plush.
 let portrait24
+// Keep the bind pose and skin weights. The short sleeve follows the same arm surface.
+function gymArm(base,side){
+  const g=base.clone(),p=g.attributes.position,uv=g.attributes.uv
+  // Along the arm: shoulder, cuff, biceps, elbow, forearm and mitten.
+  const path=new T.CatmullRomCurve3([
+    [.36,1.18,.065],[.54,1.147,.135],[.65,1.061,.185],
+    [.701,.956,.232],[.689,.84,.242],[.649,.764,.23],[.60,.69,.21]
+  ].map(v=>V(...v)),false,'catmullrom',.45)
+  const bell=(t,c,w)=>Math.exp(-(((t-c)/w)**2))
+  for(let j=0;j<p.count;j++){
+    const t=uv.getY(j),a=side*2*Math.PI*uv.getX(j)
+    const r=.115+.045*bell(t,.19,.16)+.088*bell(t,.505,.174)+.019*bell(t,.82,.1)
+    const v=path.getPoint(t)
+    if(t===1)continue
+    const tilt=.66*Math.max(0,1-t/.44)
+    p.setXYZ(j,side*(v.x+r*Math.sin(a)*Math.cos(tilt)),v.y+r*Math.sin(a)*Math.sin(tilt),v.z+r*Math.cos(a))
+  }
+  g.computeVertexNormals()
+  return g
+}
 function fit24(q,env,o){
   const P=q.parts,can=q.plush==='he',cache=q.closet||(q.closet=new Map())
   for(const g of cache.values())g.visible=false
@@ -381,6 +402,13 @@ function fit24(q,env,o){
   const fabric=(color,opts)=>soft(color,env,opts)
   const trim=(color)=>thread(color,env,{roughness:.6})
   if(can){
+    if(o.top?.id==='gym'&&!q.gymArms){
+      q.gymArms=[0,1].map(i=>{
+        const arm=P.fb.getObjectByName('plush-limb-'+i)
+        return {arm,base:arm.geometry,flexed:gymArm(arm.geometry,i?1:-1)}
+      })
+    }
+    if(q.gymArms)for(const {arm,base,flexed} of q.gymArms)arm.geometry=o.top?.id==='gym'?flexed:base
     // Leave the neck wrap snug. Move the hanging ends farther out than pockets and quilting.
     const top=o.top?.id, padded=top==='vsun', loose=top==='tnight'
     const size=!top?1:padded?1.115:loose?1.095:top==='gym'?1.035:1.07
@@ -506,7 +534,7 @@ function fit24(q,env,o){
     }
     const gym=id==='gym',track=id==='suit',leather=id==='leather',puff=id==='vsun',hood=id==='tnight',sea=id==='vteal',card=id==='vcoral',polo=id==='twhite'||gym
     const long=leather||hood||card||track
-    const cloth=fabric(track?'#93495f':leather?'#85503a':it.color||'#fffdfa',leather?{roughness:.43,sheen:.15,bumpScale:.018,clearcoat:.22}:{}),edge=trim(gym?'#90dac5':track?'#552937':leather?'#462224':hood?'#262456':puff?'#cc7130':sea?'#12485a':card?'#9d4342':polo?'#17375a':'#eeeae8')
+    const cloth=fabric(track?'#93495f':leather?'#85503a':it.color||'#fffdfa',gym?{sheen:.12,roughness:.82}:leather?{roughness:.43,sheen:.15,bumpScale:.018,clearcoat:.22}:{}),edge=trim(gym?'#222226':track?'#552937':leather?'#462224':hood?'#262456':puff?'#cc7130':sea?'#12485a':card?'#9d4342':polo?'#17375a':'#eeeae8')
     const r=(can?.6:.439)+(puff||hood?.021:0),z=can?.04:.026,k=can?1.02:.847,b=can?.32:.284,h=can?.938:.894,len=h-b
     const profile=gym?[[.55,b],[.585,b+.03],[.585,b+.14],[.59,b+.32],[.605,h-.14],[.59,h-.06],[.56,h]]:[[r*.82,b],[r*.95,b+.025],[r,b+.103],[r,len*.57+b],[r*(can?1:.93),h-.148],[r*(can?.995:.824),h-.06],[r*(can?.938:.64),h]]
     shell(profile,cloth,z,k)
@@ -515,19 +543,11 @@ function fit24(q,env,o){
     if(!sea&&!puff)for(let i=0;i<2;i++){
       const geo=P.fb.getObjectByName('plush-limb-'+i)?.geometry
       if(!geo)continue
-      const end=gym?.69:long?(can?.92:.80):(can?.68:.54)
+      const end=long?(can?.92:.80):(can?.68:.54)
       // Shape the knitted sleeve along the arm, retaining the original joint weights.
-      const cuts=gym?[[0,.69,.012,cloth],[.59,.70,.018,edge],[.525,.56,.017,ivory]]:[[-.01,end,.024,cloth],[end-.12,end+.03,.031,edge]]
+      const cuts=gym?[[0,.346,.021,cloth],[.272,.346,.028,edge]]:[[-.01,end,.024,cloth],[end-.12,end+.03,.031,edge]]
       for(const [lo,hi,off,m] of cuts){
         const sleeve=shellOf(geo,off,(j,a)=>{const v=a.attributes.uv.getY(j),u=can?v:1-v;return u>=lo&&u<=hi})
-        if(gym){
-          const p=sleeve.attributes.position,n=geo.attributes.normal,uv=geo.attributes.uv
-          for(let j=0;j<p.count;j++){
-            const t=uv.getY(j),bulge=.097*Math.exp(-(((t-.47)/.185)**2))
-            p.setXYZ(j,p.getX(j)+n.getX(j)*bulge,p.getY(j)+n.getY(j)*bulge,p.getZ(j)+n.getZ(j)*bulge)
-          }
-          sleeve.computeVertexNormals()
-        }
         mesh(sleeve,flexMaterial(m,q,i),g)
       }
     }
