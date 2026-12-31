@@ -209,8 +209,18 @@ function headgear(q,env){const P=q.parts,H=q.HD,can=q.plush==='he',top=can?.94:.
 // Шарф: вязаное кольцо под подбородком, узел сбоку и два хвоста с полосками и бахромой.
 let KNIT;function knit(){if(KNIT)return KNIT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#bdbdbd';x.fillRect(0,0,64,64);x.lineCap='round';for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(const s of[-1,1]){x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.moveTo(a*16+8,b*16+13);x.lineTo(a*16+8+s*5,b*16+3);x.stroke()}KNIT=new T.CanvasTexture(c);KNIT.wrapS=KNIT.wrapT=T.RepeatWrapping;KNIT.colorSpace=T.SRGBColorSpace;KNIT.userData.keep=1;return KNIT}
 const uvs=(g,a,b)=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*a,u.getY(i)*b);return g};
+// Raise the sides over the shoulders, including the trim on the knitted snood.
+function drapeWrap(obj){
+  const geo=obj.geometry,p=geo.attributes.position
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i)-.04
+    const lift=Math.max(0,1-((Math.atan2(z,Math.abs(x))-.24)/.78)**2)
+    p.setXYZ(i,x*(1-.09*lift),p.getY(i)+.29*lift*lift,z+.04)
+  }
+  geo.computeVertexNormals()
+}
 function scarf(q,env){const P=q.parts,can=q.plush==='he',g=P.bn=group(q.root),m=soft('#c8283c',env,{map:knit(),bumpMap:knit(),bumpScale:.5}),cream=soft('#fff3e0',env),R=can?.572:.345,y=can?.885:.80,t=can?.074:.082,kz=can?1:.93,cz=can?.04:.035;
-  const ring=(dy,r,tt,rz)=>mesh(uvs(new T.TorusGeometry(r,tt,16,60),26,4).rotateX(PI/2).scale(1,1.12,kz).rotateZ(rz).translate(0,y+dy,cz),m,g);ring(0,R,t,.03);ring(-.045,R*1.015,t*.82,-.05);
+  const ring=(dy,r,tt,rz)=>mesh(uvs(new T.TorusGeometry(r,tt,16,60),26,4).rotateX(PI/2).scale(1,1.12,kz).rotateZ(rz).translate(0,y+dy,cz),m,g);ring(0,R,t,.03);ring(-.045,R*1.015,t*.82,-.05);if(can)g.children.forEach(drapeWrap);
   const kx=can?.25:.13,fz=x=>can?cz+Math.sqrt(Math.max(.01,(R+.02)**2-x*x)):cz+R*kz*Math.sqrt(1-(x/R)**2)+.02,bz=(x,Y)=>can?fz(x)+.0:.035+.345*Math.sqrt(Math.max(.05,1-((Y-.548)/.42)**2-(x/.43)**2));
   mesh(uvs(sphere(.098,.105,.085,kx,y-.015,fz(kx)+.035,24,18),5,5),m,g);
   for(const[dx,len,r]of[[-.045,can?.47:.35,-.1],[.06,can?.38:.27,.13]]){const N=14,W=can?.15:.115,p=[],u=[],ix=[],tail=(k,e)=>{const Y=y-.06-len*k,X=kx+dx+r*len*k+e*W*.5;return[X,Y,Math.max(bz(kx+dx+r*len*k,Y),bz(kx,y-.12)*.92)+.05]};
@@ -370,10 +380,21 @@ function fit24(q,env,o){
   if(!can&&!q.eyeSpacing)return
   const fabric=(color,opts)=>soft(color,env,opts)
   const trim=(color)=>thread(color,env,{roughness:.6})
+  if(can){
+    // Leave the neck wrap snug. Move the hanging ends farther out than pockets and quilting.
+    const top=o.top?.id, padded=top==='vsun', loose=top==='tnight'
+    const size=!top?1:padded?1.115:loose?1.095:top==='gym'?1.035:1.07
+    P.bn.scale.set(size,1,size)
+    P.bn.position.set(0,top?.095:0,.04*(1-size))
+    for(const piece of P.bn.children.slice(2)){
+      piece.position.z=!top?0:piece.isGroup?(o.neck?.id==='sgreen'?0:padded?.087:top==='gym'?.035:.055):padded?.072:top==='gym'?.022:.032
+    }
+  }
   for(const it of [o.top,o.head,o.glasses,o.shoes,o.neck]){
     if(!it?.id)continue
     const id=it.id
-    if(!['print','leather','twhite','tnight','vcoral','vteal','vsun','tour','cap','capb','santag','santa','straw','flower','crystal','avi','love','kred','kwhite','sgreen','sblue'].includes(id))continue
+    if(!['gym','suit','print','leather','twhite','tnight','vcoral','vteal','vsun','tour','cap','capb','santag','santa','straw','flower','crystal','avi','love','kred','kwhite','sgreen','sblue'].includes(id))continue
+    if(!can&&(id==='suit'||id==='gym'))continue
     const hat=it.slot==='head',eyes=it.slot==='glasses',neck=it.slot==='neck',shoe=it.slot==='shoes'
     const old=P[(hat||eyes?'h':'b')+(shoe?'s':it.part)]
     if(!neck&&old)old.visible=false
@@ -382,6 +403,7 @@ function fit24(q,env,o){
     if(cache.has(id)){cache.get(id).visible=true;continue}
     const g=group(neck?P.bn:hat||eyes?q.HD:q.root)
     cache.set(id,g)
+    if(neck&&can&&o.top&&id==='sblue')g.position.z=o.top.id==='vsun'?.087:o.top.id==='gym'?.035:.055
     const ivory=trim('#fff3dc'),gold=trim('#eab457'),ink=trim('#372338')
     const ball=(x,y,z,a,b,c,m)=>mesh(sphere(a,b,c,x,y,z,20,14),m,g)
     const seam=(pts,r,m)=>roundLine(pts,r,m,g)
@@ -393,6 +415,7 @@ function fit24(q,env,o){
       if(id==='sgreen'){
         ring(r,y+.05,.04,.068,P.bn.userData.tint,.96)
         ring(r+.07,y-.015,.04,.011,gold,.96)
+        if(can)g.children.forEach(drapeWrap)
         ball(-.13,y,.04+r+.05,.065,.056,.028,gold)
       }else{
         const blue=P.bn.userData.tint
@@ -481,20 +504,30 @@ function fit24(q,env,o){
       }
       continue
     }
-    const leather=id==='leather',puff=id==='vsun',hood=id==='tnight',sea=id==='vteal',card=id==='vcoral',polo=id==='twhite'
-    const long=leather||hood||card
-    const cloth=fabric(leather?'#85503a':it.color||'#fffdfa',leather?{roughness:.43,sheen:.15,bumpScale:.018,clearcoat:.22}:{}),edge=trim(leather?'#462224':hood?'#262456':puff?'#cc7130':sea?'#12485a':card?'#9d4342':polo?'#17375a':'#eeeae8')
+    const gym=id==='gym',track=id==='suit',leather=id==='leather',puff=id==='vsun',hood=id==='tnight',sea=id==='vteal',card=id==='vcoral',polo=id==='twhite'||gym
+    const long=leather||hood||card||track
+    const cloth=fabric(track?'#93495f':leather?'#85503a':it.color||'#fffdfa',leather?{roughness:.43,sheen:.15,bumpScale:.018,clearcoat:.22}:{}),edge=trim(gym?'#90dac5':track?'#552937':leather?'#462224':hood?'#262456':puff?'#cc7130':sea?'#12485a':card?'#9d4342':polo?'#17375a':'#eeeae8')
     const r=(can?.6:.439)+(puff||hood?.021:0),z=can?.04:.026,k=can?1.02:.847,b=can?.32:.284,h=can?.938:.894,len=h-b
-    const profile=[[r*.82,b],[r*.95,b+.025],[r,b+.103],[r,len*.57+b],[r*(can?1:.93),h-.148],[r*(can?.995:.824),h-.06],[r*(can?.938:.64),h]]
+    const profile=gym?[[.55,b],[.585,b+.03],[.585,b+.14],[.59,b+.32],[.605,h-.14],[.59,h-.06],[.56,h]]:[[r*.82,b],[r*.95,b+.025],[r,b+.103],[r,len*.57+b],[r*(can?1:.93),h-.148],[r*(can?.995:.824),h-.06],[r*(can?.938:.64),h]]
     shell(profile,cloth,z,k)
-    ring(r*.948,b+.04,z,leather?.042:.018,edge,k)
+    ring(gym?.586:r*.948,b+.04,z,leather?.042:gym?.009:.018,edge,k)
     ring(profile.at(-1)[0],h,z,.023,polo?edge:cloth,k)
     if(!sea&&!puff)for(let i=0;i<2;i++){
       const geo=P.fb.getObjectByName('plush-limb-'+i)?.geometry
       if(!geo)continue
-      const end=long?(can?.92:.80):(can?.68:.54)
-      for(const [lo,hi,off,m] of [[-.01,end,.024,cloth],[end-.12,end+.03,.031,edge]]){
+      const end=gym?.69:long?(can?.92:.80):(can?.68:.54)
+      // Shape the knitted sleeve along the arm, retaining the original joint weights.
+      const cuts=gym?[[0,.69,.012,cloth],[.59,.70,.018,edge],[.525,.56,.017,ivory]]:[[-.01,end,.024,cloth],[end-.12,end+.03,.031,edge]]
+      for(const [lo,hi,off,m] of cuts){
         const sleeve=shellOf(geo,off,(j,a)=>{const v=a.attributes.uv.getY(j),u=can?v:1-v;return u>=lo&&u<=hi})
+        if(gym){
+          const p=sleeve.attributes.position,n=geo.attributes.normal,uv=geo.attributes.uv
+          for(let j=0;j<p.count;j++){
+            const t=uv.getY(j),bulge=.097*Math.exp(-(((t-.47)/.185)**2))
+            p.setXYZ(j,p.getX(j)+n.getX(j)*bulge,p.getY(j)+n.getY(j)*bulge,p.getZ(j)+n.getZ(j)*bulge)
+          }
+          sleeve.computeVertexNormals()
+        }
         mesh(sleeve,flexMaterial(m,q,i),g)
       }
     }
@@ -512,6 +545,14 @@ function fit24(q,env,o){
         p.setXYZ(j,...point(...pair,d))
       }
       geo.computeVertexNormals();m.side=T.DoubleSide;mesh(geo,m,g)
+    }
+    if(track){
+      for(const s of sides)for(const x of [.39,.432])seam(profile.slice(1).map(([,y])=>point(s*x,y,.015)),.011,ivory)
+      seam([point(0,b+.03),point(0,b+.32),point(0,h)],.016,edge)
+    }
+    if(gym){
+      for(const s of sides)seam([point(s*.48,b+.06),point(s*.426,b+.25),point(s*.49,h-.105)],.008,edge)
+      for(let j=0;j<3;j++)seam([point(.244+j*.04,.65),point(.263+j*.04,.69+j*.018)],.012,ivory)
     }
     if(id==='print'){
       if(!portrait24){
