@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1433">
 <title>Наш 2026</title>
 <script async src="https://telegram.org/js/telegram-web-app.js" onload="window.onTg&&onTg()"></script>
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <link rel="stylesheet" href="css/story.css?v=17">
 <link rel="stylesheet" href="css/mech.css?v=17">
 <style>.tik #tkf #mix67{top:auto!important;bottom:48vh;bottom:48dvh}</style>
@@ -43,6 +43,21 @@
   <div id="veil" aria-hidden="true"></div>
   <div id="load"><p>Зажигаем гирлянды</p><div><i id="bar"></i></div></div>
 </div>
-<script src="game.js?v=24"></script>
+<script src="game.js?v=25"></script>
+<script>
+(() => {
+  const page = new URL(location.href);
+  if (!/^https?:$/.test(page.protocol)) return;
+  const check = new URL(location.pathname, location.origin);
+  check.searchParams.set('buildCheck', Date.now());
+  fetch(check, {cache:'no-store'}).then(r=>r.ok?r.text():'').then(html=>{
+    const v = Number(html.match(/src="game[.]js[?]v=(\d+)"/)?.[1]);
+    if (v>25 && v>Number(page.searchParams.get('build')||0) && (document.getElementById('load') || !document.getElementById('title').hidden)) {
+      page.searchParams.set('build',v);
+      location.replace(page.href);
+    }
+  }).catch(()=>{});
+})();
+</script>
 </body>
 </html>
