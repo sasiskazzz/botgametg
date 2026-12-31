@@ -54,12 +54,16 @@ export const BAG=[
   {id:'aid',w:2,h:1,of:'she',name:'Аптечка',say:[['he','Аптечка? Мы же отдыхать едем!'],['she','Вот именно. Я знаю, как ты отдыхаешь.']]}];
 
 // Гардероб. part: какая часть модели, color: во что красим
-export const SLOTS=[['head','Шапки'],['neck','Шарфы'],['glasses','Очки'],['top','Одежда'],['shoes','Обувь']];
+export const SLOTS=[['special','Особенные'],['head','Шапки'],['neck','Шарфы'],['glasses','Очки'],['top','Одежда'],['shoes','Обувь']];
 export const ITEMS=[
-  {id:'santa',slot:'head',part:'c3',color:'#c8283c',name:'Новогодний колпак',price:0},{id:'santag',slot:'head',part:'c3',color:'#1f7a55',name:'Колпак эльфа',price:0},{id:'flower',slot:'head',part:'fl',name:'Цветок',price:0},{id:'cap',slot:'head',part:'c1',color:'#d8404a',name:'Кепка',price:350},{id:'capb',slot:'head',part:'c1',color:'#2f6fb8',name:'Синяя кепка',price:350},{id:'straw',slot:'head',part:'c2',name:'Шляпка',price:500},
-  {id:'sred',slot:'neck',part:'n',color:'#c8283c',name:'Красный шарф',price:0},{id:'sgreen',slot:'neck',part:'n',color:'#1f7a55',name:'Зелёный шарф',price:0},{id:'sblue',slot:'neck',part:'n',color:'#3a5fb0',name:'Синий шарф',price:250},
+  {id:'print',slot:'top',part:'print',special:true,name:'Футболка «Инкогнито»',price:450},
+  {id:'tour',slot:'head',part:'tour',special:true,name:'Кепка туриста',price:350},
+  {id:'leather',slot:'top',part:'leather',special:true,name:'Кожанка Монстрика',price:600},
+  {id:'crystal',slot:'glasses',part:'crystal',special:true,name:'Очки Куки',price:300},
+  {id:'santa',slot:'head',part:'c3',color:'#c8283c',name:'Новогодний колпак',price:0},{id:'santag',slot:'head',part:'c3',color:'#1f7a55',name:'Колпак эльфа',price:0},{id:'flower',slot:'head',part:'fl',name:'Цветок',price:0},{id:'cap',slot:'head',part:'c1',color:'#d8404a',name:'Кепка',price:350},{id:'capb',slot:'head',part:'c1',color:'#2f6fb8',name:'Синий берет',price:350},{id:'straw',slot:'head',part:'c2',name:'Шляпка',price:500},
+  {id:'sred',slot:'neck',part:'n',color:'#c8283c',name:'Шарф с бахромой',price:0},{id:'sgreen',slot:'neck',part:'n',color:'#1f7a55',name:'Хвойный снуд',price:0},{id:'sblue',slot:'neck',part:'n',color:'#3a5fb0',name:'Морской платок',price:250},
   {id:'avi',slot:'glasses',part:'g1',name:'Авиаторы',price:250},{id:'love',slot:'glasses',part:'g2',name:'Сердечки',price:400},
   {id:'suit',slot:'top',part:'k',only:1,name:'Велюровый костюм',price:0},
-  {id:'vteal',slot:'top',part:'v',color:'#14b8b0',name:'Жилетка у моря',price:0},{id:'vcoral',slot:'top',part:'v',color:'#ff6d5a',name:'Коралловая',price:0},{id:'vsun',slot:'top',part:'v',color:'#ffc02e',name:'Солнечная',price:300},{id:'twhite',slot:'top',part:'t',color:'#fff6ea',name:'Футболка',price:450},{id:'tnight',slot:'top',part:'t',color:'#4b4fb0',name:'Ночная футболка',price:450},
-  {id:'kred',slot:'shoes',part:'s',color:'#d8404a',name:'Красные кеды',price:400},{id:'kwhite',slot:'shoes',part:'s',color:'#fff8f0',name:'Белые кеды',price:400}];
+  {id:'vteal',slot:'top',part:'v',color:'#14b8b0',name:'Спасжилет',price:0},{id:'vcoral',slot:'top',part:'v',color:'#ff6d5a',name:'Коралловый кардиган',price:0},{id:'vsun',slot:'top',part:'v',color:'#ffc02e',name:'Солнечный пуховик',price:300},{id:'twhite',slot:'top',part:'t',color:'#fff6ea',name:'Поло',price:450},{id:'tnight',slot:'top',part:'t',color:'#4b4fb0',name:'Лунный худи',price:450},
+  {id:'kred',slot:'shoes',part:'s',color:'#d8404a',name:'Высокие кеды',price:400},{id:'kwhite',slot:'shoes',part:'s',color:'#fff8f0',name:'Белые кроссовки',price:400}];
 export const WEAR={she:{},he:{}};

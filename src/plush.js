@@ -282,7 +282,7 @@ export function makePlush(who,env,N=8,variant='stage'){
   q.rig.solid=canKind?SOLID.he:roundPlush?SOLID.she:SOLID.def;
   q.bounds={head:[0,canKind?1.28:1.53,canKind?.04:.08],top:canKind?2.3:2.66,halfWidth:canKind?.54:roundPlush?.724:.60,tail:canKind?null:[0,.66,-.28]};
   if(canKind)can(q,env,C);else if(roundPlush)stuffedRabbit(q,env,C);else bunny(q,env,C,kind);P.b=group(R);faceParts(q,env,kind,C);headgear(q,env);clothes(q,env);
-  q.wear=o=>{o=o||{};q.on=o;const toggle=(k,v,c)=>{const p=P[k];if(!p)return;p.visible=!!v;if(c&&p.userData.tint){p.userData.tint.color.set(c);if(k==='bs')p.traverse(z=>{if(z.isMesh)z.material.color.set(c)})}};const h=o.head?.part;for(const k of['fl','c1','c2','c3','c4','mil'])toggle('h'+k,h===k,o.head?.color);toggle('hbl',o.blind);q.neck=o.neck;toggle('bn',o.neck&&!q.warm,o.neck?.color);const g=o.glasses?.part;toggle('hg1',g==='g1');toggle('hg2',g==='g2');const t=o.top;if(P.torso)P.torso.visible=t?.part!=='k';if(t?.part==='k')q.prepareSuit?.();if(t?.part==='m'||h==='mil')q.prepareForm?.();for(const k of['v','t','k','m'])toggle('b'+k,t?.part===k,t?.color);toggle('bs',o.shoes,o.shoes?.color)};q.wear({});q.face(false,false);
+  q.wear=o=>{o=o||{};q.on=o;const toggle=(k,v,c)=>{const p=P[k];if(!p)return;p.visible=!!v;if(c&&p.userData.tint){p.userData.tint.color.set(c);if(k==='bs')p.traverse(z=>{if(z.isMesh)z.material.color.set(c)})}};const h=o.head?.part;for(const k of['fl','c1','c2','c3','c4','mil'])toggle('h'+k,h===k,o.head?.color);toggle('hbl',o.blind);q.neck=o.neck;toggle('bn',o.neck&&!q.warm,o.neck?.color);const g=o.glasses?.part;toggle('hg1',g==='g1');toggle('hg2',g==='g2');const t=o.top;if(P.torso)P.torso.visible=t?.part!=='k';if(t?.part==='k')q.prepareSuit?.();if(t?.part==='m'||h==='mil')q.prepareForm?.();for(const k of['v','t','k','m'])toggle('b'+k,t?.part===k,t?.color);toggle('bs',o.shoes,o.shoes?.color);for(const v of P.bn.children)v.visible=true;fit24(q,env,o)};q.wear({});q.face(false,false);
   if(kind==='doll'){
     // The shop display uses the exact same garment as the fitting.
     H.visible=P.fb.visible=P.ft.visible=false;
@@ -360,4 +360,195 @@ export function blackTie(q,env){
   }
   q.wear({});P.toggleFormal(true);
   return ()=>P.toggleFormal(false)
+}
+
+// Extra pieces are built once per actor on first fitting, using the same rig as the plush.
+let portrait24
+function fit24(q,env,o){
+  const P=q.parts,can=q.plush==='he',cache=q.closet||(q.closet=new Map())
+  for(const g of cache.values())g.visible=false
+  if(!can&&!q.eyeSpacing)return
+  const fabric=(color,opts)=>soft(color,env,opts)
+  const trim=(color)=>thread(color,env,{roughness:.6})
+  for(const it of [o.top,o.head,o.glasses,o.shoes,o.neck]){
+    if(!it?.id)continue
+    const id=it.id
+    if(!['print','leather','twhite','tnight','vcoral','vteal','vsun','tour','cap','capb','santag','santa','straw','flower','crystal','avi','love','kred','kwhite','sgreen','sblue'].includes(id))continue
+    const hat=it.slot==='head',eyes=it.slot==='glasses',neck=it.slot==='neck',shoe=it.slot==='shoes'
+    const old=P[(hat||eyes?'h':'b')+(shoe?'s':it.part)]
+    if(!neck&&old)old.visible=false
+    if(neck)P.bn.children.forEach((v,i)=>v.visible=i<2)
+    if(id==='santa'||id==='santag')P.hc3.visible=true
+    if(cache.has(id)){cache.get(id).visible=true;continue}
+    const g=group(neck?P.bn:hat||eyes?q.HD:q.root)
+    cache.set(id,g)
+    const ivory=trim('#fff3dc'),gold=trim('#eab457'),ink=trim('#372338')
+    const ball=(x,y,z,a,b,c,m)=>mesh(sphere(a,b,c,x,y,z,20,14),m,g)
+    const seam=(pts,r,m)=>roundLine(pts,r,m,g)
+    const ring=(r,y,z,d,m,k=1)=>mesh(new T.TorusGeometry(r,d,9,48).rotateX(PI/2).scale(1,1,k).translate(0,y,z),m,g)
+    const shell=(rows,m,z=0,k=1)=>mesh(new T.LatheGeometry(rows.map(p=>new T.Vector2(...p)),56).scale(1,1,k).translate(0,0,z),m,g)
+    const sides=[-1,1]
+    if(neck){
+      const r=can?.596:.36,y=can?.88:.8
+      if(id==='sgreen'){
+        ring(r,y+.05,.04,.068,P.bn.userData.tint,.96)
+        ring(r+.07,y-.015,.04,.011,gold,.96)
+        ball(-.13,y,.04+r+.05,.065,.056,.028,gold)
+      }else{
+        const blue=P.bn.userData.tint
+        for(const s of sides)seam([[s*.245,y+.018,r-.003],[s*.14,y-.085,r+.111],[0,y-.211,r+.112]],.048,blue)
+        for(let i=0;i<6;i++)ball(0,y-.033*i,r+.113,.23-i*.037,.05,.024,blue)
+        seam([[-.21,y,r+.123],[0,y-.16,r+.143],[.21,y,r+.123]],.01,ivory)
+      }
+      continue
+    }
+    if(hat){
+      const y=can?.92:.314,z=can?0:.126,r=can?.506:.435
+      if(id==='flower'){
+        for(let j=0;j<8;j++){const a=j*PI/4;ball(.405+.102*Math.cos(a),y+.092*Math.sin(a),.363,.065,.065,.044,j%2?ivory:trim('#ffcacc'))}
+        ball(.405,y,.413,.069,.069,.053,gold)
+      }else if(id==='santa'||id==='santag'){
+        const elf=id==='santag',base=P.hc3
+        base.visible=true
+        if(elf){const b=can?.975:.495,rr=can?.43:.235;for(let i=0;i<10;i++){
+          const t=i*.628;mesh(new T.ConeGeometry(rr*.34,.145,5).rotateX(PI).translate(rr*Math.sin(t),b,rr*Math.cos(t)+(can?0:.105)),gold,g)
+        }ball(rr*.62,b+(can?.43:.37),can?0:.105,.094,.094,.094,gold)}
+        else ring(can?.398:.214,can?1.07:.57,can?0:.105,.017,ivory)
+      }else if(id==='straw'){
+        const straw=fabric('#dcb57a'),band=trim('#7e2e38')
+        shell([[r,y],[r*.83,y+.21],[r*.67,y+.235],[0,y+.23]],straw,z)
+        ball(0,y,z,r*1.52,.038,r*1.42,straw)
+        ring(r*.97,y+.051,z,.035,band)
+        for(let j=0;j<5;j++)ring(r*(1.09+j*.081),y+.023,z,.006,ivory,.93)
+        ball(.29,y+.052,z+r*.81,.095,.07,.043,band)
+      }else if(id==='capb'){
+        const navy=fabric('#314874')
+        ring(r*.89,y,z,.041,navy)
+        ball(-.07,y+.069,z,r*1.18,.149,r,navy).rotation.z=0
+        ball(-.14,y+.213,z,.047,.046,.048,navy)
+        ball(.19,y+.073,z+r*.954,.044,.045,.02,gold)
+      }else{
+        const tour=id==='tour',cloth=fabric(tour?'#a34c52':'#b42337',{sheen:.38,bumpScale:.036}),stitch=trim(tour?'#81373e':'#f6d4ae')
+        const rows=[[r,y],[r*.994,y+.09],[r*.95,y+.18],[r*.82,y+.257],[r*.56,y+.317],[r*.31,y+.343],[0,y+.35]]
+        shell(rows,cloth,z)
+        ring(r,y,z,.014,cloth)
+        ball(0,y+.352,z,.045,.024,.045,cloth)
+        for(let j=0;j<6;j++){
+          const a=j*PI/3
+          seam(rows.map(([b,h])=>[b*Math.sin(a),h,z+b*Math.cos(a)]),.005,stitch)
+          ball(.28*Math.sin(a+.52),y+.313,z+.28*Math.cos(a+.52),.013,.011,.013,ink)
+        }
+        const bill=sphere(r*.91,.025,r*.57,0,0,0,40,16),pos=bill.attributes.position
+        for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)-.48*pos.getX(i)**2-.15*pos.getZ(i))
+        mesh(bill.translate(0,y,z+r*.917),cloth,g)
+        for(let j=0;j<3;j++)seam(Array.from({length:17},(_,i)=>{const a=(i-8)*.16,x=r*.87*Math.sin(a),v=r*(.53-j*.045)*Math.cos(a);return [x,y+.011-.48*x*x-.15*v,z+r*.917+v]}),.003,stitch)
+        const c=document.createElement('canvas');c.width=640;c.height=192
+        const ctx=c.getContext('2d');ctx.fillStyle='#fff9ed';ctx.textAlign='center';ctx.font='bold 79px Arial'
+        if(tour){ctx.fillText('WHAT IS YOUR',320,89,594);ctx.fillText('LOVE SONG?',320,168,550)}
+        else {ctx.font='bold 170px Georgia';ctx.fillText('26',320,154)}
+        const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
+        const patch=new T.CylinderGeometry(r*.93,r+.012,.167,36,1,true,-.66,1.32)
+        mesh(patch.translate(0,y+.137,z+.006),fabric('#ffffff',{map:tex,transparent:true,depthWrite:false}),g)
+      }
+      continue
+    }
+    if(eyes){
+      const heart=id==='love',clear=id==='crystal',h=can?.07:-.13,z=can?.629:.596,x=can?.208:.18
+      const rim=clear?new T.MeshStandardMaterial({color:'#dbe3eb',metalness:.58,roughness:.23,envMap:env}):heart?trim('#ce284d'):gold
+      const glass=new T.MeshPhysicalMaterial({color:clear?'#c6c8df':heart?'#ff6690':'#251f34',roughness:.12,transparent:true,opacity:clear?.21:heart?.42:.91,depthWrite:false,envMap:env})
+      for(const s of sides){
+        const path=Array.from({length:49},(_,i)=>{let a=i*PI/24;return [s*x+(heart?.15*Math.sin(a)**3:.149*Math.cos(a)),h+(heart?.008*(13*Math.cos(a)-5*Math.cos(a*2)-2*Math.cos(a*3)-Math.cos(a*4)):.106*Math.sin(a)),z]})
+        seam(path,clear?.0025:.012,rim)
+        if(heart){const shape=new T.Shape(path.map(([a,b])=>new T.Vector2(a,b)));mesh(new T.ShapeGeometry(shape).translate(0,0,z),glass,g)}
+        else ball(s*x,h,z,.149,.106,.019,glass)
+        seam([[s*(x+.146),h,z],[s*.436,h+.029,z-.036],[s*(can?.565:.741),h+.033,.19],[s*(can?.565:.741),h-.05,-.09]],clear?.008:.015,rim)
+        if(clear)for(let i=0;i<6;i++){let a=i*PI/3;mesh(new T.OctahedronGeometry(.025).translate(s*(x+.205)+.036*Math.cos(a),h+.012+.034*Math.sin(a),z),i%2?rim:ivory,g)}
+        seam([[s*(x-.064),h+.067,z+.018],[s*(x-.025),h+.079,z+.019]],.006,ivory)
+      }
+      seam([[-x+.145,h+.02,z],[0,h+.047,z+.017],[x-.145,h+.02,z]],.01,rim)
+      if(id==='avi')seam([[-.14,h+.106,z],[.14,h+.106,z]],.009,rim)
+      continue
+    }
+    if(shoe){
+      const high=id==='kred',upper=fabric(it.color),accent=high?ivory:trim('#668b91')
+      for(let i=2;i<4;i++){
+        const {x,y,z}=q.rig.CH[i].H,parts=(geo,m)=>mesh(lowerGeo(geo),flexMaterial(m,q,i),g)
+        parts(sphere(.18,.139,.223,x,y+.015,z+.032),upper)
+        parts(sphere(.186,.042,.232,x,y-.083,z+.037),high?ivory:ink)
+        parts(sphere(.176,.081,.099,x,y+.004,z+.172),accent)
+        if(high)parts(sphere(.178,.151,.166,x,y+.095,z-.002),upper)
+        for(let j=0;j<3;j++)parts(sphere(.085,.012,.013,x,y+.076+j*.026,z+.221-j*.031),accent)
+      }
+      continue
+    }
+    const leather=id==='leather',puff=id==='vsun',hood=id==='tnight',sea=id==='vteal',card=id==='vcoral',polo=id==='twhite'
+    const long=leather||hood||card
+    const cloth=fabric(leather?'#85503a':it.color||'#fffdfa',leather?{roughness:.43,sheen:.15,bumpScale:.018,clearcoat:.22}:{}),edge=trim(leather?'#462224':hood?'#262456':puff?'#cc7130':sea?'#12485a':card?'#9d4342':polo?'#17375a':'#eeeae8')
+    const r=(can?.6:.439)+(puff||hood?.021:0),z=can?.04:.026,k=can?1.02:.847,b=can?.32:.284,h=can?.938:.894,len=h-b
+    const profile=[[r*.82,b],[r*.95,b+.025],[r,b+.103],[r,len*.57+b],[r*(can?1:.93),h-.148],[r*(can?.995:.824),h-.06],[r*(can?.938:.64),h]]
+    shell(profile,cloth,z,k)
+    ring(r*.948,b+.04,z,leather?.042:.018,edge,k)
+    ring(profile.at(-1)[0],h,z,.023,polo?edge:cloth,k)
+    if(!sea&&!puff)for(let i=0;i<2;i++){
+      const geo=P.fb.getObjectByName('plush-limb-'+i)?.geometry
+      if(!geo)continue
+      const end=long?(can?.92:.80):(can?.68:.54)
+      for(const [lo,hi,off,m] of [[-.01,end,.024,cloth],[end-.12,end+.03,.031,edge]]){
+        const sleeve=shellOf(geo,off,(j,a)=>{const v=a.attributes.uv.getY(j),u=can?v:1-v;return u>=lo&&u<=hi})
+        mesh(sleeve,flexMaterial(m,q,i),g)
+      }
+    }
+    // Project the supplied print and tailored panels onto the curved front.
+    const point=(x,y,d=.012)=>{
+      const i=Math.max(1,profile.findIndex(p=>p[1]>=Math.min(y,h))),[r0,y0]=profile[i-1],[r1,y1]=profile[i]
+      const R=r0+(r1-r0)*(y-y0)/(y1-y0)
+      return [x,y,z+k*Math.sqrt(Math.max(.001,R*R-x*x))+d]
+    }
+    const patch=(corners,m,d=.012)=>{
+      const geo=new T.PlaneGeometry(1,1,18,18),p=geo.attributes.position
+      for(let j=0;j<p.count;j++){
+        const u=p.getX(j)+.5,v=p.getY(j)+.5
+        const pair=[0,1].map(a=>(1-v)*((1-u)*corners[0][a]+u*corners[1][a])+v*((1-u)*corners[3][a]+u*corners[2][a]))
+        p.setXYZ(j,...point(...pair,d))
+      }
+      geo.computeVertexNormals();m.side=T.DoubleSide;mesh(geo,m,g)
+    }
+    if(id==='print'){
+      if(!portrait24){
+        portrait24=new T.TextureLoader().load('assets/print24.jpg')
+        portrait24.colorSpace=T.SRGBColorSpace;portrait24.userData.keep=1
+        portrait24.offset.set(.342,.29);portrait24.repeat.set(.316,.418);portrait24.anisotropy=4
+      }
+      const w=len*.301
+      patch([[-w,b+.083],[w,b+.083],[w,h-.047],[-w,h-.047]],fabric('#ffffff',{map:portrait24}),.013)
+    }
+    if(puff)for(let j=0;j<3;j++)ring(r*(j===2&&!can?.923:.986),b+len*(.23+.259*j),z,len*.116,cloth,k)
+    if(hood){
+      ball(0,h-.05,-.196,r*1.14,.24,r*.89,cloth)
+      patch([[-.217,b+.079],[.217,b+.079],[.131,b+.225],[-.131,b+.225]],edge)
+      for(const s of sides)seam([point(s*.112,h-.033),point(s*.091,h-.138,.052),point(s*.107,h-.239,.036)],.013,ivory)
+    }
+    if(leather||card||puff||sea||polo){
+      const lo=polo?h-.195:b+.016,hi=h-.016
+      patch([[-.045,lo],[.045,lo],[.045,hi],[-.045,hi]],leather?cloth:edge,puff?.106:.024)
+      for(const s of sides){
+        if(leather||polo||card){
+          const fold=[[.025,h-.024],[.137,h-.191],[.252,h-.064],[.16,h-.01]].map(([x,y])=>[x*s,y])
+          patch(fold,polo?edge:cloth,.049)
+          seam([...fold,fold[0]].map(([x,y])=>point(x,y,.057)),.007,edge)
+        }
+        if(leather){
+          seam(profile.slice(1).map(([,y])=>point(s*.045,y,.028)),.006,edge)
+          const flap=[[.125,b+.245],[.155,b+.293],[.343,b+.194],[.319,b+.118]].map(([x,y])=>[s*x,y])
+          patch(flap,cloth,.029)
+          seam([...flap,flap[0]].map(([x,y])=>point(x,y,.033)),.008,edge)
+        }
+      }
+      if(sea)for(const dy of [.29,.56]){
+        ring(r+.004,b+dy*len,z,.028,edge,k)
+        ball(...point(0,b+dy*len,.043),.069,.037,.018,gold)
+      }
+      if(card||polo)for(let j=0;j<(polo?2:4);j++)ball(...point(0,lo+.064+j*.098,.044),.019,.019,.016,ivory)
+    }
+  }
 }

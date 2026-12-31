@@ -1,6 +1,6 @@
 // Общая 3D-сцена: загрузка, камеры, герои, частицы, цикл
 import * as T from 'three'; import {cl,mix,sm,V,time,rnd,backdrop,frontdrop,Balls,makeSnow} from './world.js'; import * as snd from './sound.js'; import {makePlush} from './plush.js';
-export const VER='23', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const VER='24', $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const X={mode:'load',shift:0,pan:0,W:0,H:0,game:null,cast:[],cover:false,frames:0,shake:0};
 export const WHITE=[1,1,1],GOLD=[1,.8,.28],PINK=[1,.36,.42],TEAL=[.45,.9,.7];
 const TIER=[[2.5,16,8],[2,13,7],[1.7,10,6],[1.4,8,5],[1.15,6,4],[1,4,3]]; let tier=0,bad=0,q0=null,lockQ=false,ren,ready=false,last=0,ft=0,fn=0; const stage=$('stage');
@@ -62,7 +62,7 @@ export function view(m,o={}){X.fitW=o.fitW||0;X.calmT=performance.now()+2200;ft=
   const put=(q,x,y,z,s,ry)=>{q.bx=x;q.by=y;q.bz=z;q.bs=s;q.ry=ry;q.root.position.set(x,y,z);q.root.scale.setScalar(s)};
   if(m==='set')for(const[q,p]of[[she,o.she],[he,o.he]]){q.root.visible=!!p;if(p)put(q,3.1+p[0],-.13+p[1],-8.4+p[2],p[3],p[4]||0)}
   if(m==='home'){put(she,2.48,-.13,-8.1,.8,.28);put(he,3.72,-.13,-8.4,.82,-.2);X.shift=o.shift??-.12;X.lift=o.lift??.19}
-  if(m==='dress'){const q=X.who==='he'?he:she;she.root.visible=q===she;he.root.visible=q===he;put(q,q===she?3.4:3.0,-.13,-8.4,1.0,q===she?-.12:.1);X.shift=-.215}
+  if(m==='dress'){const q=X.who==='he'?he:she;she.root.visible=q===she;he.root.visible=q===he;put(q,q===she?3.4:3.0,-.13,-8.4,.95,q===she?-.12:.1);X.shift=-.18}
   if(m==='deal'){put(she,-1.18,0,1.9,.72,.5);put(he,-.36,0,.7,.76,.62);X.shift=-.17}
   if(m==='road'){she.root.visible=he.root.visible=false;for(const s of X.sh)s.visible=false}
   resize()}
